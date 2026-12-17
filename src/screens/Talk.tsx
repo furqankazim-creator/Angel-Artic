@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Linking, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
+import React, { useRef, useState } from 'react';
+import { Linking, Pressable, ScrollView, View } from 'react-native';
 import { Button, Muted, Row, T } from '../ui';
 import { useSpeak } from '../audio';
 import { useNav } from '../nav';
@@ -24,16 +24,7 @@ export default function Talk() {
   const [board, setBoard] = useState(BOARDS[0].name);
   const [spoken, setSpoken] = useState(0);
   const [nudge, setNudge] = useState(false);
-  const sentenceScrollRef = React.useRef<any>(null);
-
-  React.useEffect(() => {
-    if (sentence.length > 0) {
-      setTimeout(() => {
-        sentenceScrollRef.current?.scrollToEnd({ animated: true });
-      }, 50);
-    }
-  }, [sentence.length]);
-
+  const strip = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const words = BOARDS.find((b) => b.name === board)!.words;
   const text = sentence.map((x) => x[0]).join(' ');
 
@@ -62,16 +53,18 @@ export default function Talk() {
           {/* The sentence */}
           <View style={{ backgroundColor: colors.white, borderRadius: 24, borderWidth: 2, borderColor: sentence.length ? colors.violet : colors.border, shadowColor: colors.violet, shadowOpacity: sentence.length ? 0.18 : 0.06, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 3, overflow: 'hidden', marginBottom: 12 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', padding: 8, minHeight: 64 }}>
+              {/* One line: longer sentences scroll sideways, and the newest word is always in view */}
               <ScrollView
-                ref={sentenceScrollRef}
+                ref={strip}
                 horizontal
                 showsHorizontalScrollIndicator={false}
-                contentContainerStyle={{ alignItems: 'center', gap: 8, paddingHorizontal: 4 }}
-                style={{ flex: 1, minHeight: 48 }}
+                onContentSizeChange={() => strip.current?.scrollToEnd({ animated: true })}
+                style={{ flex: 1 }}
+                contentContainerStyle={{ minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 4 }}
               >
                 {sentence.length === 0 ? (
                   <T k="bodyBold" color={colors.muted} numberOfLines={1}>
-                    👆 Tap pictures below to build a sentence
+                    👆 Tap the pictures
                   </T>
                 ) : (
                   sentence.map(([w, e], i) => (
@@ -88,13 +81,13 @@ export default function Talk() {
                         borderWidth: 2,
                         borderColor: colors.sunny,
                         borderRadius: 999,
-                        paddingHorizontal: 12,
+                        paddingHorizontal: 10,
                         paddingVertical: 6,
                         minHeight: 44,
                       })}
                     >
-                      <Pic emoji={e} size={24} name={w} />
-                      <T k="bodyBold" style={{ fontSize: 16 }}>{w}</T>
+                      <Pic emoji={e} size={22} name={w} />
+                      <T k="bodyBold" numberOfLines={1} style={{ fontSize: 16 }}>{w}</T>
                       <T color={colors.muted} style={{ fontSize: 12, marginLeft: 2 }}>✕</T>
                     </Pressable>
                   ))

@@ -1,8 +1,10 @@
 import React from 'react';
 import { Linking, View } from 'react-native';
-import { Button, Muted, Pill, Row, Screen, T } from '../ui';
+import { Button, IconLabel, Row, Screen, T } from '../ui';
 import { HOPE_BRIDGE } from '../data/hopeBridge';
 import { colors, soft } from '../theme';
+
+const BADGES = ['🛡️ Private & Offline', '🩺 SLP Guided', '🚫 No Ads or Tracking', '🌍 English & Arabic'];
 
 export function HopeBridgePromo() {
   const openUrl = (url: string) => { Linking.openURL(url).catch(() => {}); };
@@ -12,8 +14,8 @@ export function HopeBridgePromo() {
     <Screen title="Hope Bridge Digital" onBack>
       {/* Hero Header */}
       <View style={{ backgroundColor: colors.violet, borderRadius: 28, padding: 22, gap: 12, overflow: 'hidden' }}>
-        <View style={{ position: 'absolute', right: -35, top: -35, width: 140, height: 140, borderRadius: 70, backgroundColor: 'rgba(255,255,255,0.12)' }} />
-        <View style={{ position: 'absolute', left: -25, bottom: -45, width: 110, height: 110, borderRadius: 55, backgroundColor: 'rgba(255,255,255,0.08)' }} />
+        <View pointerEvents="none" style={{ position: 'absolute', right: -35, top: -35, width: 140, height: 140, borderRadius: 70, backgroundColor: 'rgba(255,255,255,0.12)' }} />
+        <View pointerEvents="none" style={{ position: 'absolute', left: -25, bottom: -45, width: 110, height: 110, borderRadius: 55, backgroundColor: 'rgba(255,255,255,0.08)' }} />
         
         <Row style={{ alignItems: 'center', gap: 12 }}>
           <View style={{ width: 62, height: 62, borderRadius: 20, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.15, shadowRadius: 6, elevation: 4 }}>
@@ -33,27 +35,27 @@ export function HopeBridgePromo() {
           {HOPE_BRIDGE.mission}
         </T>
 
-        <Row style={{ flexWrap: 'wrap', gap: 6, marginTop: 2 }}>
-          <Pill label="🛡️ 100% Private & Offline" color="sunny" />
-          <Pill label="🩺 SLP Guided" color="sunny" />
-          <Pill label="🚫 Zero Ads or Tracking" color="sunny" />
-          <Pill label="🌍 Bilingual (EN & AR)" color="sunny" />
-        </Row>
+        {/* Trust badges: an even 2 x 2 grid, so they never wrap into ragged rows */}
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 2 }}>
+          {BADGES.map((b) => (
+            <View
+              key={b}
+              style={{ flexBasis: '46%', flexGrow: 1, minHeight: 48, backgroundColor: soft.sunny, borderRadius: 16, paddingHorizontal: 10, paddingVertical: 8, flexDirection: 'row', alignItems: 'center' }}
+            >
+              <IconLabel k="bodyBold" label={b} size={20} numberOfLines={2} style={{ fontSize: 14, lineHeight: 18, textAlign: 'left' }} />
+            </View>
+          ))}
+        </View>
 
-        <Row style={{ gap: 10, marginTop: 6, flexWrap: 'wrap' }}>
-          <Button
-            label="🌐 Visit Official Live Portal"
-            color="sunny"
-            onPress={() => openUrl(HOPE_BRIDGE.portalUrl)}
-            style={{ flex: 1, minWidth: 200 }}
-          />
+        {/* Two full-width buttons, one above the other: the main action first, then a quieter one */}
+        <View style={{ gap: 10, marginTop: 6 }}>
+          <Button label="🌐 Visit Official Live Portal" color="sunny" onPress={() => openUrl(HOPE_BRIDGE.portalUrl)} />
           <Button
             label="✉️ Contact Us"
-            outline
             onPress={contact}
-            style={{ borderColor: 'rgba(255,255,255,0.5)', minWidth: 120 }}
+            style={{ backgroundColor: 'rgba(255,255,255,0.14)', borderWidth: 2, borderColor: 'rgba(255,255,255,0.75)' }}
           />
-        </Row>
+        </View>
       </View>
 
       {/* Closing Call to Action */}
@@ -62,7 +64,7 @@ export function HopeBridgePromo() {
           <T style={{ fontSize: 28 }}>🌟</T>
         </View>
         <T k="title" style={{ textAlign: 'center', fontSize: 22 }}>
-          Empowering Every Child's Unique Voice
+          Empowering Every Child&rsquo;s Unique Voice
         </T>
         <T color={colors.muted} style={{ textAlign: 'center', fontSize: 15, lineHeight: 21 }}>
           Hope Bridge Digital creates compassionate, evidence-based assistive technology. Visit our live portal to discover new releases, clinical updates, and partnership opportunities.

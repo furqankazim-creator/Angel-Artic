@@ -4,6 +4,13 @@ export const NO_SPEECH_PEAK_DB = -38;
 export const TOO_QUIET_PEAK_DB = -30;
 export const MIN_MS = 700;
 export const TICK_MS = 100;
+export const MIC_BOOST_DB = 8;
+
+/** Applies optional mic gain boost for quiet phone microphones while keeping true silence at -160 dB. */
+export function applyMicGain(db: number, boost?: boolean): number {
+  if (!Number.isFinite(db) || db <= -150) return -160;
+  return boost ? Math.min(0, db + MIC_BOOST_DB) : db;
+}
 
 export type GateStatus = 'ok' | 'no_speech' | 'too_quiet' | 'too_short';
 export interface GateResult {
@@ -25,7 +32,7 @@ export function runGate(samples: number[], tickMs = TICK_MS): GateResult {
 }
 
 export const GATE_MESSAGES: Record<Exclude<GateStatus, 'ok'>, string> = {
-  no_speech: "I didn't hear anything. Let's try again!",
+  no_speech: "No voice reached the recorder. Check that your phone's Mic access is on, move closer, and try again.",
   too_quiet: 'That was too quiet for me to hear. Try a bit louder!',
   too_short: 'That was a little too short. Say the whole word!',
 };

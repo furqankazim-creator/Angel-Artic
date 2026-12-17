@@ -5,6 +5,7 @@ import { exportBackup, parseBackup } from '../lib/backup';
 import { Button, Card, Chip, Muted, Row, Screen, T } from '../ui';
 import { Settings as SettingsT, useStore } from '../store';
 import { colors, layout } from '../theme';
+import { CLOUD_SCORING } from '../lib/features';
 import { useNav } from '../nav';
 import { withPin } from './PinGate';
 
@@ -50,6 +51,7 @@ function SettingsInner() {
         <Toggle label="Calm mode (no animations)" on={s.settings.calm} onPress={() => flip('calm')} />
         <Toggle label="High contrast" on={s.settings.contrast} onPress={() => flip('contrast')} />
         <Toggle label="Slower speech" on={s.settings.slow} onPress={() => flip('slow')} />
+        <Toggle label="Mic boost (+8 dB for quiet phone mics)" on={!!s.settings.micBoost} onPress={() => flip('micBoost')} />
       </Card>
       <Card>
         <T k="heading">Language</T>
@@ -90,9 +92,10 @@ function SettingsInner() {
         <TextInput value={rec} onChangeText={setRec} autoCapitalize="none" placeholder="Recovery word" placeholderTextColor={colors.muted} style={[input, { marginVertical: 8 }]} />
         <Button label="Save recovery word" outline disabled={rec.trim().length < 4} onPress={() => { set((st) => ({ ...st, recoveryWord: rec.trim().toLowerCase() })); Alert.alert('Saved'); }} />
       </Card>
-      <Button label={adv ? '▴ Hide advanced options' : '▾ Advanced options (scoring, problem report)'} outline color="violet" onPress={() => setAdv((v) => !v)} />
+      <Button label={adv ? '▴ Hide advanced options' : CLOUD_SCORING ? '▾ Advanced options (scoring, problem report)' : '▾ Advanced options (problem report)'} outline color="violet" onPress={() => setAdv((v) => !v)} />
       {adv && (
         <View style={{ gap: 12 }}>
+      {CLOUD_SCORING && (<>
       <Card>
         <T k="heading">Real pronunciation scoring (Azure)</T>
         <Muted k="caption">Optional. Needs a free Azure Speech key. Works for iPhone recordings. Without a key, or if it fails, the app uses its local practice score. Audio is sent to Microsoft only when a key is saved here.</Muted>
@@ -107,6 +110,7 @@ function SettingsInner() {
         <TextInput value={srvTok} onChangeText={setSrvTok} autoCapitalize="none" secureTextEntry placeholder="Server token" placeholderTextColor={colors.muted} style={[input, { marginVertical: 8 }]} />
         <Button label="Save scoring server" outline onPress={() => set((st) => ({ ...st, scoreUrl: srvUrl.trim(), scoreToken: srvTok.trim() }))} />
       </Card>
+      </>)}
       <Card>
         <T k="heading">Problem report</T>
         <Muted k="caption">If the app ever crashes, a short error note is saved on this phone only. It has no names, scores or recordings. Share it with support to help fix the bug.</Muted>
@@ -120,7 +124,7 @@ function SettingsInner() {
         </View>
       )}
       <Button label="🌟 About Hope Bridge Digital" outline onPress={() => go('HopeBridge')} color="violet" />
-      <Button label="Run Mic Check again" outline onPress={() => set((st) => ({ ...st, micChecked: false }))} color="teal" />
+      <Button label="Run Mic Check again" outline onPress={() => { set((st) => ({ ...st, micChecked: false })); go('MicCheck'); }} color="teal" />
       <Button label="Delete this child's data" outline onPress={wipe} color="coral" />
       <Button label="🔒 Log out of the parent area" onPress={() => logout()} color="violet" />
       <Muted k="caption" style={{ textAlign: 'center' }}>Logging out only locks the grown-up area. Nothing is deleted. Enter the PIN to open it again.</Muted>

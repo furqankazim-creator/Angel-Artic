@@ -1,10 +1,31 @@
 import React, { useEffect, useRef } from 'react';
-import { Animated, Easing, Pressable, ScrollView, StyleProp, Text, TextProps, TextStyle, View, ViewStyle, Platform } from 'react-native';
+import { Animated, Easing, Image, Pressable, ScrollView, StyleProp, StyleSheet, Text, TextProps, TextStyle, View, ViewStyle, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Accent, colors, layout, soft, type, TypeKey } from './theme';
 import { useStore } from './store';
 import { useNav } from './nav';
 import { translateChildren, isRtl } from './i18n';
+import { Pic } from './art/Pic';
+import { EMOJI } from './data/emojiMap';
+
+// Playback symbols stay as text so they keep the text's own colour.
+const PLAIN = ['▶', '⏹', '⏸'];
+const PICTOGRAPHS = /(\p{Extended_Pictographic}\uFE0F?(?:\u200D\p{Extended_Pictographic}\uFE0F?)*)/u;
+
+/** Draws the emoji inside a line of text as the bundled 3D pictures, so every phone shows the same ones. */
+function withPictures(children: any, size: number): any {
+  if (Array.isArray(children)) return children.map((c, i) => <React.Fragment key={i}>{withPictures(c, size)}</React.Fragment>);
+  if (typeof children !== 'string') return children;
+  const parts = children.split(PICTOGRAPHS);
+  if (parts.length === 1) return children;
+  return parts.map((part, i) => {
+    const src: any = i % 2 && !PLAIN.includes(part) ? EMOJI[part] : undefined;
+    if (!src) return part;
+    return Platform.OS === 'web'
+      ? <img key={i} src={typeof src === 'string' ? src : src.uri} alt={part} style={{ width: size, height: size, verticalAlign: 'middle' }} />
+      : <Image key={i} source={src} style={{ width: size, height: size }} />;
+  });
+}
 
 export function T({ k = 'body', color, style, ...rest }: TextProps & { k?: TypeKey; color?: string; style?: StyleProp<TextStyle> }) {
   const { s } = useStore();
@@ -17,15 +38,37 @@ export function T({ k = 'body', color, style, ...rest }: TextProps & { k?: TypeK
     ? base.fontWeight === '800' ? 'Baloo2_800ExtraBold' : 'Baloo2_700Bold'
     : k === 'bodyBold' ? 'Nunito_700Bold' : k === 'caption' ? 'Nunito_600SemiBold' : 'Nunito_400Regular';
   const { children, ...others } = rest as any;
-  return <Text {...others} style={[{ fontSize: base.fontSize * scale, fontFamily: family, color: defaultColor }, style]}>{translateChildren(s.settings.lang, children)}</Text>;
+  const fontSize: number = (StyleSheet.flatten(style) as TextStyle | undefined)?.fontSize ?? base.fontSize * scale;
+  return <Text {...others} style={[{ fontSize: base.fontSize * scale, fontFamily: family, color: defaultColor }, style]}>{withPictures(translateChildren(s.settings.lang, children), Math.round(fontSize * 1.15))}</Text>;
 }
+/** A label whose leading or trailing emoji is drawn as the bundled 3D picture, not the phone's flat one. */
+export function IconLabel({ label, k = 'body', color, size = 24, style, numberOfLines }: {
+  label: string; k?: TypeKey; color?: string; size?: number; style?: StyleProp<TextStyle>; numberOfLines?: number;
+}) {
+  const { s } = useStore();
+  const text: string = translateChildren(s.settings.lang, label);
+  const isPic = (e: string) => !!EMOJI[e] && !PLAIN.includes(e);
+  const words = text.split(' ');
+  const lead = words.length > 1 && isPic(words[0]) ? words.shift() : undefined;
+  const tail = words.length > 1 && isPic(words[words.length - 1]) ? words.pop() : undefined;
+  const body = <T k={k} color={color} numberOfLines={numberOfLines} style={[{ flexShrink: 1 }, style]}>{words.join(' ')}</T>;
+  if (!lead && !tail) return body;
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, flexShrink: 1 }}>
+      {lead && <Pic emoji={lead} size={size} />}
+      {body}
+      {tail && <Pic emoji={tail} size={size} />}
+    </View>
+  );
+}
+
 export function Muted({ style, ...p }: TextProps & { k?: TypeKey; style?: StyleProp<TextStyle> }) {
   const { s } = useStore();
   return <T color={s.settings.contrast ? '#4A4770' : colors.muted} style={style} {...p} />;
 }
 
-export function Screen({ children, scroll = true, title, onBack, right, gap = 16 }: {
-  children: React.ReactNode; scroll?: boolean; title?: string; onBack?: boolean; right?: React.ReactNode; gap?: number;
+export function Screen({ children, scroll = true, title, onBack, right, gap = 16, scrollRef }: {
+  children: React.ReactNode; scroll?: boolean; title?: string; onBack?: boolean; right?: React.ReactNode; gap?: number; scrollRef?: React.RefObject<React.ComponentRef<typeof ScrollView> | null>;
 }) {
   const { back, stack } = useNav();
   const { s: st } = useStore();
@@ -44,6 +87,7 @@ export function Screen({ children, scroll = true, title, onBack, right, gap = 16
         </View>
       )}
       <Body
+        ref={scroll ? scrollRef : undefined}
         style={{ flex: 1, width: '100%' }}
         contentContainerStyle={scroll ? { padding: layout.pad, paddingBottom: 40, gap, width: '100%', maxWidth: 1040, alignSelf: 'center' } : undefined}
         showsVerticalScrollIndicator={false}
@@ -89,7 +133,7 @@ export function Button({ label, onPress, color = 'violet', outline, disabled, st
         opacity: disabled ? 0.45 : pressed ? 0.85 : 1,
       }, style]}
     >
-      <T k="button" color={outline ? bg : dark ? colors.ink : colors.white} style={{ textAlign: 'center' }}>{label}</T>
+      <IconLabel k="button" label={label} size={small ? 22 : 28} color={outline ? bg : dark ? colors.ink : colors.white} style={{ textAlign: 'center' }} />
     </Pressable>
   );
 }
@@ -97,7 +141,7 @@ export function Button({ label, onPress, color = 'violet', outline, disabled, st
 export function Pill({ label, color = 'violet' }: { label: string; color?: Accent }) {
   return (
     <View style={{ backgroundColor: soft[color], borderRadius: 999, paddingHorizontal: 9, paddingVertical: 6 }}>
-      <T k="bodyBold" numberOfLines={1}>{label}</T>
+      <IconLabel k="bodyBold" label={label} size={20} numberOfLines={1} />
     </View>
   );
 }
@@ -108,7 +152,7 @@ export function Chip({ label, on, onPress, color = 'violet', style }: { label: s
       minHeight: 46, paddingHorizontal: 16, borderRadius: 999, justifyContent: 'center', alignItems: 'center',
       backgroundColor: on ? colors[color] : colors.white, borderWidth: 2, borderColor: colors[color],
     }, style]}>
-      <T k="bodyBold" color={on ? (color === 'sunny' || color === 'green' ? colors.ink : colors.white) : colors.ink} style={{ textAlign: 'center' }}>{label}</T>
+      <IconLabel k="bodyBold" label={label} size={22} color={on ? (color === 'sunny' || color === 'green' ? colors.ink : colors.white) : colors.ink} style={{ textAlign: 'center' }} />
     </Pressable>
   );
 }

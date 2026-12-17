@@ -2,6 +2,7 @@
 **Publisher:** Hope Bridge Digital ([hopebirdgedigital.site](https://hopebirdgedigital.site/))  
 **Support Email:** hello@hopebridgedigital.com  
 **Privacy Policy:** https://hopebirdgedigital.site/privacy  
+> ⚠ Confirm this domain is correct (the support email uses hopebridgedigital.com) and that the page is live before submitting.  
 
 ---
 
@@ -37,16 +38,17 @@ Master 25+ target speech sounds across systematic difficulty steps:
 
 ### 🎮 ENGAGING FOR KIDS, INSIGHTFUL FOR PARENTS & SLPs
 • World Quest Adventure: Journey across 5 vibrant worlds with friendly animal companions.
-• Instant Audio Feedback: Real-time on-device audio scoring celebrates every try.
+• Instant Feedback: Gentle on-device checks celebrate every try.
 • Daily Challenge: Gentle 5-word daily routines to build confidence and streaks.
 • Reward Stickers & Badges: Celebrate effort and milestones without stressful timers.
 • AAC Talk Board: Over 100 visual picture communication tiles with text-to-speech.
 
-### 🔒 100% PRIVATE & SAFE FOR FAMILIES
-• Offline-First: All voice recordings and progress data stay securely on your device.
-• Zero Ads & Zero Tracking: No third-party advertisements or invasive trackers ever.
-• COPPA & GDPR Compliant: Built strictly in accordance with Google Play's Families Policy.
-• Safe Parent Gate: Settings, data backup, and clinician controls protected by math gates.
+### 🔒 PRIVATE BY DEFAULT, BUILT FOR FAMILIES
+• Stays on your device: practice progress and recordings are stored on the phone, not on our servers.
+• No ads and no tracking: no advertising, analytics or social features.
+• No child accounts: no sign-up, no chat, no sharing with other users.
+• Parent gate: Settings, backups and links that leave the app are protected by a grown-up check.
+• Not medical advice: a practice tool that supports, and does not replace, a speech-language pathologist.
 
 ### 🤝 BUILT BY HOPE BRIDGE DIGITAL
 Angel Artic is part of the Hope Bridge Digital ecosystem of accessible, neuro-affirming technologies for communication and learning:
@@ -71,16 +73,18 @@ Support & Feedback: hello@hopebridgedigital.com
 - **Apps for Children:** Complies with Google Play Families Policy (no behavioral ads, no unauthorized SDKs).
 
 ### B. Data Safety Questionnaire
-- **Does your app collect or share any user data?**
-  - Select **`No`** (or if declaring local audio):
-    - Data type: **Voice or sound recordings**.
-    - **Collected:** Yes (recorded strictly for temporary scoring on device).
-    - **Shared:** **No** (never transmitted to third parties).
-    - **Processed Ephemerally:** **Yes** (used only in real-time to analyze sound, stored locally on device only).
-    - **User Account / Profiling:** No accounts required.
-- **Security Practices:**
-  - Data is not encrypted in transit because it **never leaves the device**.
-  - Users can delete their data at any time via in-app Settings (`Reset Profile & Progress`).
+
+**Basis (verified in the code and privacy policy):** by default nothing leaves the device. Online scoring is OFF by default and a parent must turn it on in Settings, using either their own Microsoft Azure key or a scoring server. There are no accounts, ads, analytics or purchases.
+
+**Option 1: USE THIS. Online scoring is disabled in the Android build (`src/lib/features.ts`)**
+- Does your app collect or share any of the required user data types? **No.**
+- Data is not collected because it is processed and stored only on the device.
+- Security: "Data is encrypted in transit" is not applicable (no data is transmitted). Users can delete data in Settings, or by uninstalling.
+
+**Rules**
+- The privacy policy, this form and the app's behaviour must say the same thing. Mismatches are a common reason for rejection.
+- Families Policy: only the child's first name and age band are stored, on the device, so no personal data is sent to us.
+- If online scoring is ever enabled on Android, redo this form and declare voice recordings as collected.
 
 ### C. App Permissions Declaration
 - `android.permission.RECORD_AUDIO`:

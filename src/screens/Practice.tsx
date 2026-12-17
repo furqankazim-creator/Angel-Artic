@@ -1,8 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
-import { Button, Muted, Row, Screen, T } from '../ui';
+import { Button, Muted, Pill, Row, Screen, T } from '../ui';
 import { colors, soft } from '../theme';
 import { Position, soundById, wordsFor, Word } from '../data/sounds';
+import { clampPosition, wordStats } from '../lib/customWords';
 import { BANDS, SOUND_INFO, bandFor } from '../data/curriculum';
 import { BAND_LEVELS, LEVELS, itemsFor, ladder, levelMeta, type Level } from '../data/levels';
 import { useStore } from '../store';
@@ -20,17 +21,26 @@ const POS: { p: Position; label: string; icon: string }[] = [
 function Highlighted({ w, soundId, pos }: { w: Word; soundId: string; pos: Position }) {
   const n = soundId.length;
   const word = w.word;
+  const lower = word.toLowerCase();
+  const needle = soundId.toLowerCase();
   let a = -1;
-  if (pos === 'initial') a = 0;
-  else if (pos === 'final') a = word.lastIndexOf(soundId);
-  else a = word.indexOf(soundId, 1);
+  let len = n;
+  if (pos === 'initial') {
+    if (lower.startsWith(needle)) { a = 0; len = n; }
+    else if (n === 1) { a = 0; len = 1; }
+  } else if (pos === 'final') {
+    a = lower.lastIndexOf(needle);
+  } else {
+    const mid = lower.slice(0, -1).indexOf(needle, 1);
+    a = mid >= 0 ? mid : lower.indexOf(needle, 1);
+  }
   const S = { fontSize: 38, fontFamily: 'Baloo2_800ExtraBold' } as const;
   if (a < 0) return <T style={S}>{word}</T>;
   return (
     <T style={S}>
       {word.slice(0, a)}
-      <T style={{ ...S, color: colors.coral, textDecorationLine: 'underline' }}>{word.slice(a, a + n)}</T>
-      {word.slice(a + n)}
+      <T style={{ ...S, color: colors.coral, textDecorationLine: 'underline' }}>{word.slice(a, a + len)}</T>
+      {word.slice(a + len)}
     </T>
   );
 }
@@ -61,12 +71,13 @@ export default function Practice({ params }: { params: { soundId: string } }) {
   React.useEffect(() => { if (infoOpen) shownSounds.add(params.soundId); }, [infoOpen]);
   const steps = ladder(profile?.attempts ?? [], sound.id, band);
   const [level, setLevel] = useState<Level>(() => steps.find((x) => x.state === 'next')?.level ?? BAND_LEVELS[band].start);
+  const activePos = clampPosition(position, sound.positions);
   const wordLevel = level === 'word';
-  const rawList = wordLevel ? wordsFor(sound.id, position, custom, band) : itemsFor(sound.id, level, band);
+  const rawList = wordLevel ? wordsFor(sound.id, activePos, custom, band) : itemsFor(sound.id, level, band);
   const list = rawList.length > 0 ? rawList : [{
     id: `custom-placeholder-${sound.id}`,
     soundId: sound.id,
-    position: 'initial' as Position,
+    position: activePos,
     word: sound.id,
     emoji: sound.emoji,
     sentence: sound.cue || `Practise saying "${sound.id}".`,
@@ -74,13 +85,23 @@ export default function Practice({ params }: { params: { soundId: string } }) {
   }];
   const idx = ((i % list.length) + list.length) % list.length;
   const w = list[idx];
-  // A parent's own recording of a custom word plays instead of the voice clip.
-  const speak = (text: string, slow?: boolean) => (w?.voiceUri && text === w.word ? playUri(w.voiceUri) : speakBase(text, slow));
+  const isRealCustom = !!w.custom && !w.id.startsWith('custom-placeholder-');
+  const wStats = isRealCustom ? wordStats(profile?.attempts ?? [], w.id) : null;
+  // A parent's own recording of a custom word plays instead of the voice clip/TTS.
+  const speak = (text: string, slow?: boolean) => (
+    w?.voiceUri && text === w.word
+      ? playUri(w.voiceUri, { slow, onError: () => speakBase(text, slow) })
+      : speakBase(text, slow)
+  );
   const sentenceMode = mode === 'Sentence Practice';
   const sayWord = !sentenceMode;
 
   const move = (d: number) => { setI(i + d); };
-  const myTurn = () => (s.micChecked ? go('Record', { wordId: w.id, mode: wordLevel ? mode : level }) : go('MicCheck'));
+  const myTurn = () => {
+    const next = { name: 'Record', params: { wordId: w.id, mode: wordLevel ? mode : level } };
+    if (s.micChecked) go(next.name, next.params);
+    else go('MicCheck', { next });
+  };
   const say = wordLevel ? (sentenceMode ? w.sentence : w.word) : (w.speakText ?? w.word);
 
   const chip = (on: boolean, color: string = colors.violet) => ({ minHeight: 40, borderRadius: 999, paddingHorizontal: 12, justifyContent: 'center' as const, borderWidth: 2, borderColor: on ? color : colors.border, backgroundColor: on ? color : colors.white });
@@ -122,7 +143,7 @@ export default function Practice({ params }: { params: { soundId: string } }) {
         <Row style={{ gap: 6 }}>
           {POS.filter((x) => sound.positions.includes(x.p)).map(({ p, label }) => (
             <Pressable key={p} onPress={() => { setPosition(p); setI(0); }}
-              style={{ flex: 1, minHeight: 40, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: position === p ? colors.sunny : soft.violet }}>
+              style={{ flex: 1, minHeight: 40, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: activePos === p ? colors.sunny : soft.violet }}>
               <T k="caption" style={{ fontFamily: 'Nunito_700Bold' }}>{label}</T>
             </Pressable>
           ))}
@@ -144,8 +165,15 @@ export default function Practice({ params }: { params: { soundId: string } }) {
             </>
           ) : (
             <>
+              {isRealCustom && (
+                <Row style={{ flexWrap: 'wrap', justifyContent: 'center', gap: 6, marginBottom: 4 }}>
+                  <Pill label="⭐ My Word" color="teal" />
+                  {w.voiceUri && <Pill label="🎙️ Parent voice" color="sky" />}
+                  {wStats && wStats.tries > 0 && <Pill label={`🎯 ${wStats.label}`} color="sunny" />}
+                </Row>
+              )}
               <WordPic w={w} size={88} />
-              <Highlighted w={w} soundId={sound.letters} pos={position} />
+              <Highlighted w={w} soundId={sound.letters} pos={activePos} />
               <T k="caption" color={colors.muted} style={{ textAlign: 'center' }}>“{w.sentence}”</T>
             </>
           )}
@@ -163,7 +191,7 @@ export default function Practice({ params }: { params: { soundId: string } }) {
         <Pressable accessibilityRole="button" accessibilityLabel="Hear it slowly" onPress={() => speak(say, true)} style={{ width: 52, height: 52, borderRadius: 18, backgroundColor: soft.violet, alignItems: 'center', justifyContent: 'center' }}>
           <T style={{ fontSize: 24 }}>🐢</T>
         </Pressable>
-        <Button label="🎤 My Turn" onPress={myTurn} color="coral" style={{ flex: 1, minHeight: 52 }} />
+        <Button label="🎤 My Turn" onPress={myTurn} color="coral" style={{ flex: 1, minHeight: 52, paddingHorizontal: 6 }} />
       </Row>
 
       <Pressable

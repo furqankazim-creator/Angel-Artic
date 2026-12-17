@@ -1,5 +1,5 @@
 // Builds bundled voice clips (macOS `say` + afconvert) and Twemoji PNGs (CC-BY 4.0), plus the require() maps.
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 
 const files = ['src/data/sounds.ts', 'src/data/extras.ts', 'src/screens/Talk.tsx', 'src/components/Mascot.tsx', 'src/data/adventure.ts', 'src/data/curriculum.ts', 'src/data/levels.ts', 'src/data/scenes.ts', 'src/data/promo.ts', 'src/screens/AngelTalkPromo.tsx', 'src/data/talkBoards.ts'].filter(existsSync);
@@ -52,7 +52,8 @@ console.log('voice clips', voiceLines.length, 'new', made);
 // ---- emoji ----
 const seg = new Intl.Segmenter('en', { granularity: 'grapheme' });
 const emojis = new Set();
-for (const { segment } of seg.segment(src)) {
+const emojiSrc = ['App.tsx', ...readdirSync('src', { recursive: true }).filter((f) => /\.tsx?$/.test(f) && !/emojiMap|i18n|locales/.test(f)).map((f) => `src/${f}`)].map((f) => readFileSync(f, 'utf8')).join('\n');
+for (const { segment } of seg.segment(emojiSrc)) {
   if (/\p{Extended_Pictographic}/u.test(segment) || /^[0-9#*]️?⃣$/.test(segment)) emojis.add(segment);
 }
 const cp = (s, keepFe0f) => [...s].map((c) => c.codePointAt(0).toString(16)).filter((h) => keepFe0f || h !== 'fe0f').join('-');

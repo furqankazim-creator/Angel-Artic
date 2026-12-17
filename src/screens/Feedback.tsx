@@ -24,8 +24,15 @@ export default function Feedback({ params }: { params: { attemptId: string; mode
     speak(isPass(a.score) ? 'Amazing! You said it so well!' : isNearMiss(a.score) ? 'So close! Great trying!' : "Good try! Let's listen first, then try together.");
   }, [a?.id]);
   if (!a) return null;
-  const w = wordById(a.wordId)!;
   const sound = soundById(a.soundId, s.customSounds);
+  const w = wordById(a.wordId) ?? {
+    id: a.wordId,
+    soundId: a.soundId,
+    position: 'initial' as const,
+    word: a.word,
+    emoji: sound.emoji,
+    sentence: '',
+  };
   const pass = isPass(a.score);
   const near = isNearMiss(a.score);
   const before = derived.xp - a.xp;
@@ -39,18 +46,20 @@ export default function Feedback({ params }: { params: { attemptId: string; mode
     replaceAttempt(a.id, { score, stars, xp: stars * 5 + (isPass(score) ? 5 : 0), source: 'parent', verified: true });
   };
   const again = () => {
+    if (a.mode === 'custom' || a.mode === 'custom:home') {
+      replace('Record', { wordId: a.wordId, mode: a.mode });
+      return;
+    }
     // Returns to the last page that the user was in
     if (a.mode === 'daily') { reset(); go('DailyChallenge'); }
     else if (a.mode.startsWith('quest:')) { reset(); go('WorldQuest', { worldId: a.mode.slice(6) }); }
-    else if (a.mode === 'custom:home') { reset(); }
-    else if (a.mode === 'custom') { reset(); go('CustomWords'); }
     else { back(); }
   };
   const done = () => {
     if (a.mode === 'daily') { reset(); go('DailyChallenge'); }
     else if (a.mode.startsWith('quest:')) { reset(); go('WorldQuest', { worldId: a.mode.slice(6) }); }
     else if (a.mode === 'custom:home') { reset(); }
-    else if (a.mode === 'custom') { reset(); go('CustomWords'); }
+    else if (a.mode === 'custom') { back(); }
     else { back(); }
   };
 

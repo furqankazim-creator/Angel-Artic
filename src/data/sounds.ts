@@ -32,31 +32,31 @@ export interface Word {
 }
 
 const S: [string, Group, string, string, string][] = [
-  ['p', 'Early', '🎈', 'Close your lips, then pop out a puff of air.', 'Lips together, then open with a little pop.'],
-  ['b', 'Early', '🐻', 'Lips together, voice on, then pop them open.', 'Lips together and buzz your voice, then pop open.'],
+  ['p', 'Early', '🐷', 'Close your lips, then pop out a puff of air.', 'Lips together, then open with a little pop.'],
+  ['b', 'Early', '⚽', 'Lips together, voice on, then pop them open.', 'Lips together and buzz your voice, then pop open.'],
   ['m', 'Early', '🌙', 'Lips together and hum through your nose.', 'Lips stay closed. Feel a hum on your lips.'],
   ['t', 'Early', '🐯', 'Tongue tip taps behind your top teeth.', 'Tongue tip up behind top teeth, tap and release.'],
   ['d', 'Early', '🐶', 'Tongue taps behind your top teeth with your voice on.', 'Tap behind top teeth and let your voice buzz.'],
   ['n', 'Early', '👃', 'Tongue behind top teeth, hum through your nose.', 'Tongue up and hold. Feel the hum in your nose.'],
-  ['k', 'Intermediate', '🐄', 'The back of your tongue lifts to the roof of your mouth, then drops.', 'Back of the tongue goes up, then pops down.'],
+  ['k', 'Intermediate', '🎂', 'The back of your tongue lifts to the roof of your mouth, then drops.', 'Back of the tongue goes up, then pops down.'],
   ['g', 'Intermediate', '🐐', 'Back of your tongue lifts up with your voice on, then drops.', 'Back of the tongue goes up and your voice buzzes.'],
   ['f', 'Intermediate', '🐟', 'Top teeth touch your bottom lip, then blow air.', 'Bite your bottom lip gently and blow.'],
-  ['v', 'Intermediate', '🎻', 'Top teeth touch your bottom lip, then buzz your voice.', 'Bite your bottom lip gently and buzz like a bee.'],
-  ['s', 'Intermediate', '☀️', 'Teeth close, tongue behind them, hiss like a snake.', 'Teeth together, tongue tip behind them, hiss.'],
+  ['v', 'Intermediate', '🚐', 'Top teeth touch your bottom lip, then buzz your voice.', 'Bite your bottom lip gently and buzz like a bee.'],
+  ['s', 'Intermediate', '🐍', 'Teeth close, tongue behind them, hiss like a snake.', 'Teeth together, tongue tip behind them, hiss.'],
   ['z', 'Intermediate', '🦓', 'Same as /s/, but turn your voice on and buzz like a bee.', 'Teeth together, tongue behind them, buzz.'],
   ['r', 'Late', '🐰', 'Lips round a little, tongue pulled back and bunched, growl like a tiger.', 'Tongue pulls back and bunches up. Do not touch the roof.'],
   ['l', 'Late', '🦁', 'Tongue tip lifts and touches behind your top teeth, voice on.', 'Tongue tip up and touching. Let your voice sing.'],
-  ['sh', 'Late', '🤫', 'Lips push out, teeth close, say "shhh" like a quiet librarian.', 'Round your lips, teeth together, long soft shhh.'],
-  ['ch', 'Late', '🚂', 'Start with a /t/ tongue tap, then slide into "sh" like a choo-choo train.', 'Tap your tongue, then shhh. Choo choo!'],
-  ['th', 'Late', '👅', 'Tongue tip peeks between your teeth, then blow softly.', 'Poke your tongue tip out between your teeth and blow.'],
-  ['h', 'Early', '🏠', 'Open your mouth a little and breathe out a warm breath, like fogging a mirror.', 'Mouth open, no voice, just a warm breath.'],
+  ['sh', 'Late', '🚢', 'Lips push out, teeth close, say "shhh" like a quiet librarian.', 'Round your lips, teeth together, long soft shhh.'],
+  ['ch', 'Late', '🐤', 'Start with a /t/ tongue tap, then slide into "sh" like a choo-choo train.', 'Tap your tongue, then shhh. Choo choo!'],
+  ['th', 'Late', '👍', 'Tongue tip peeks between your teeth, then blow softly.', 'Poke your tongue tip out between your teeth and blow.'],
+  ['h', 'Early', '🎩', 'Open your mouth a little and breathe out a warm breath, like fogging a mirror.', 'Mouth open, no voice, just a warm breath.'],
   ['w', 'Early', '🐺', 'Round your lips like a little o, then open and let your voice go.', 'Lips go round, then open as your voice starts.'],
-  ['y', 'Intermediate', '🪀', 'Smile a little, lift the middle of your tongue, and let your voice slide.', 'Middle of the tongue lifts, then glides down.'],
+  ['y', 'Intermediate', '🧶', 'Smile a little, lift the middle of your tongue, and let your voice slide.', 'Middle of the tongue lifts, then glides down.'],
   ['ng', 'Intermediate', '💍', 'Back of your tongue lifts to the soft roof and the hum goes through your nose.', 'Back of the tongue up, hum through the nose.'],
-  ['j', 'Intermediate', '🧃', 'Start with a /d/ tongue tap, then slide into a buzzy shh.', 'Tap your tongue, then buzz: j.'],
+  ['j', 'Intermediate', '🍓', 'Start with a /d/ tongue tap, then slide into a buzzy shh.', 'Tap your tongue, then buzz: j.'],
   ['st', 'Late', '⭐', 'Hiss like a snake, then tap your tongue up for a quick /t/.', 'Hiss sss, then tap t, with no gap.'],
-  ['zh', 'Late', '📺', 'Like shh, but turn your voice on and buzz.', 'Lips out, teeth close, buzz zhh.'],
-  ['dh', 'Late', '🪶', 'Tongue tip peeks between your teeth, then buzz your voice.', 'Poke your tongue tip out and let your voice buzz.'],
+  ['zh', 'Late', '👁️', 'Like shh, but turn your voice on and buzz.', 'Lips out, teeth close, buzz zhh.'],
+  ['dh', 'Late', '👉', 'Tongue tip peeks between your teeth, then buzz your voice.', 'Poke your tongue tip out and let your voice buzz.'],
 ];
 const LIMITED: Record<string, Position[]> = {
   h: ['initial', 'medial'], w: ['initial', 'medial'], y: ['initial', 'medial'], dh: ['initial', 'medial'],
@@ -115,7 +115,7 @@ const RAW: Record<string, [string, string, string][][]> = {
   ],
   t: [
     [['tiger','🐯','The tiger roars.'],['train','🚂','The train goes choo.'],['tree','🌳','The tree is tall.'],['turtle','🐢','The turtle is slow.']],
-    [['water','💧','I drink water.'],['butter','🧈','Butter on my toast.'],['kitten','🐱','The kitten purrs.'],['potato','🥔','I eat a potato.']],
+    [['hotel','🏨','We stay in a hotel.'],['cactus','🌵','The cactus is prickly.'],['doctor','🧑‍⚕️','The doctor is kind.'],['potato','🥔','I eat a potato.']],
     [['cat','🐱','The cat naps.'],['boat','⛵','The boat floats.'],['hat','🎩','I wear a hat.'],['kite','🪁','The kite flies.']],
   ],
   d: [
@@ -140,7 +140,7 @@ const RAW: Record<string, [string, string, string][][]> = {
   ],
   f: [
     [['fish','🐟','The fish swims.'],['fork','🍴','Use your fork.'],['feet','🦶','Wiggle your feet.'],['farm','🚜','We visit the farm.']],
-    [['coffee','☕','Mum drinks coffee.'],['elephant','🐘','The elephant is huge.'],['giraffe','🦒','The giraffe is tall.'],['muffin','🧁','I eat a muffin.']],
+    [['coffee','☕','Mum drinks coffee.'],['elephant','🐘','The elephant is huge.'],['goldfish','🐠','The goldfish swims in a bowl.'],['muffin','🧁','I eat a muffin.']],
     [['leaf','🍃','The leaf is green.'],['cliff','🏔️','We stood at the top of the cliff.'],['scarf','🧣','Wrap the scarf.'],['roof','🏠','The roof is red.']],
   ],
   v: [
@@ -238,7 +238,7 @@ const RAW2: Record<string, [string, string, string][][]> = {
       [['camel','🐫','The camel carries a heavy load.'],['tomato','🍅','The tomato is ripe and red.']],
       [['storm','🌩️','A storm rumbled over the hills.'],['swim','🏊','I learned to swim at the pool.']]],
   t: [[['telephone','☎️','The telephone rang twice.'],['tractor','🚜','The tractor pulled a heavy trailer.']],
-      [['spaghetti','🍝','We twirled spaghetti on our forks.'],['letter','✉️','I posted a letter to my gran.']],
+      [['detective','🕵️','The detective looked for a clue.'],['octopus','🐙','The octopus waved eight long arms.']],
       [['jacket','🧥','Put on your jacket because it is cold.'],['planet','🪐','Saturn is a planet with rings.']]],
   d: [[['dolphin','🐬','The dolphin dived and did a flip.'],['donkey','🫏','The donkey ate dry hay.']],
       [['pudding','🍮','We had pudding for dessert.'],['reindeer','🦌','The reindeer pulled the sleigh.']],
@@ -299,13 +299,91 @@ const RAW2: Record<string, [string, string, string][][]> = {
       [['forest','🌲','We walked through the forest.'],['ghost','👻','The ghost said boo.']]],
 };
 
+// Medial /t/ words keep the t crisp: it starts a stressed syllable (ho-TEL) or follows a consonant (cac-tus).
+// Avoid words where t softens to a d or a catch in everyday speech (water, butter, kitten, letter).
+// More everyday core words (added Dec 2026): up to 2 per position, short familiar picturable words.
+// Kept small on purpose. Each word must hold the sound in the position it is filed under (see tests/lib.test.ts).
+const RAW3: Record<string, [string, string, string][][]> = {
+  p: [[['pie','🥧','The pie is hot.'],['panda','🐼','The panda eats bamboo.']],
+      [['hippo','🦛','The hippo is big.'],['teapot','🫖','The teapot is full.']],
+      [['ship','🚢','The ship is big.'],['grape','🍇','I eat a green grape.']]],
+  b: [[['bee','🐝','The bee buzzes.'],['boat','⛵','The boat floats.']],
+      [['rabbit','🐰','The rabbit hops.'],['zebra','🦓','The zebra runs fast.']],
+      [['cube','🧊','The ice cube is cold.'],['robe','👘','I wear a robe.']]],
+  m: [[['mango','🥭','I eat a mango.'],['mug','☕','I drink from a mug.']],
+      [['summer','☀️','It is hot in summer.'],['hamster','🐹','The hamster runs in a wheel.']],
+      [['arm','💪','Lift your arm.'],['game','🎮','We play a game.']]],
+  t: [[['teddy','🧸','My teddy is soft.'],['tent','⛺','We sleep in a tent.']],
+      [['guitar','🎸','I play the guitar.'],['cartoon','📺','I watch a cartoon.']],
+      [['bat','🦇','The bat flies at night.'],['boot','👢','Put on your boot.']]],
+  d: [[['dice','🎲','Roll the dice.'],['deer','🦌','The deer runs.']],
+      [['garden','🌻','We play in the garden.'],['noodles','🍜','I eat hot noodles.']],
+      [['food','🍲','I like my food.'],['slide','🛝','I go down the slide.']]],
+  n: [[['net','🥅','The ball is in the net.'],['night','🌃','The moon comes out at night.']],
+      [['honey','🍯','The bear likes honey.'],['pony','🐴','The pony trots.']],
+      [['sun','☀️','The sun is hot.'],['train','🚂','The train is long.']]],
+  k: [[['kite','🪁','Fly the kite.'],['car','🚗','The car is red.']],
+      [['bucket','🪣','Fill the bucket with sand.'],['rocket','🚀','The rocket flies up.']],
+      [['milk','🥛','I drink milk.'],['rock','🪨','I sit on a rock.']]],
+  g: [[['goose','🪿','The goose honks.'],['gold','🥇','I won a gold medal.']],
+      [['tiger','🐯','The tiger has stripes.'],['wiggle','🪱','The worm can wiggle.']],
+      [['pig','🐷','The pig is pink.'],['dog','🐶','The dog wags its tail.']]],
+  f: [[['fox','🦊','The fox is red.'],['fire','🔥','The fire is warm.']],
+      [['waffle','🧇','I eat a waffle.'],['dolphin','🐬','The dolphin can jump.']],
+      [['wolf','🐺','The wolf howls.'],['giraffe','🦒','The giraffe is tall.']]],
+  v: [[['vet','🧑‍⚕️','The vet helps my dog.'],['voice','🗣️','Use your quiet voice.']],
+      [['diver','🤿','The diver swims deep.'],['beaver','🦫','The beaver builds a dam.']],
+      [['dove','🕊️','The dove is white.'],['love','❤️','I love my family.']]],
+  s: [[['seal','🦭','The seal can swim.'],['soup','🍲','The soup is hot.']],
+      [['dinosaur','🦕','The dinosaur is big.'],['bicycle','🚲','I ride my bicycle.']],
+      [['bus','🚌','The bus is big.'],['mouse','🐭','The mouse is small.']]],
+  z: [[['zipper','🧥','My coat has a zipper.'],['zookeeper','🧑‍🌾','The zookeeper feeds the lions.']],
+      [['puzzle','🧩','I do a puzzle.'],['present','🎁','I open a present.']],
+      [['shoes','👟','Put on your shoes.'],['peas','🫛','I eat green peas.']]],
+  r: [[['robot','🤖','The robot can talk.'],['rain','🌧️','The rain is wet.']],
+      [['pirate','🏴‍☠️','The pirate has a hat.'],['giraffe','🦒','The giraffe is tall.']],
+      [['door','🚪','Open the door.'],['bear','🐻','The bear is brown.']]],
+  l: [[['leaf','🍃','The leaf is green.'],['log','🪵','The frog sits on a log.']],
+      [['tulip','🌷','The tulip is red.'],['family','👪','I love my family.']],
+      [['ball','⚽','Kick the ball.'],['shell','🐚','I found a shell.']]],
+  sh: [[['shark','🦈','The shark swims fast.'],['shop','🏪','We go to the shop.']],
+       [['sunshine','☀️','I play in the sunshine.'],['mushroom','🍄','The mushroom is small.']],
+       [['bush','🌳','The bird is in the bush.'],['paintbrush','🖌️','I paint with a paintbrush.']]],
+  ch: [[['cheese','🧀','I like cheese.'],['chips','🍟','I eat hot chips.']],
+       [['lunchbox','🍱','My lunchbox is full.'],['catching','⚾','I am catching the ball.']],
+       [['peach','🍑','The peach is soft.'],['torch','🔦','Turn on the torch.']]],
+  th: [[['thorn','🌹','A rose has a thorn.'],['thick','📚','The book is thick.']],
+       [['toothbrush','🪥','I use my toothbrush.'],['python','🐍','The python is long.']],
+       [['path','🛤️','Walk along the path.'],['north','🧭','The compass points north.']]],
+  h: [[['hen','🐔','The hen lays eggs.'],['heart','❤️','I draw a heart.']],
+      [['seahorse','🐠','The seahorse swims slowly.'],['treehouse','🌳','We play in the treehouse.']], []],
+  w: [[['web','🕸️','The spider makes a web.'],['wing','🕊️','The bird has a wing.']],
+      [['kiwi','🥝','The kiwi is green.'],['seaweed','🌿','The seaweed is slimy.']], []],
+  y: [[['yummy','😋','The cake is yummy.'],['yolk','🍳','The egg yolk is yellow.']],
+      [['computer','💻','I use the computer.'],['barbecue','🍖','We cook on the barbecue.']], []],
+  ng: [[], [['jungle','🌴','The tiger lives in the jungle.'],['singing','🎤','We are singing a song.']],
+       [['tongue','👅','Stick out your tongue.'],['spring','🌸','Flowers grow in spring.']]],
+  j: [[['jeans','👖','I wear blue jeans.'],['jump','🤸','I can jump high.']],
+      [['engine','🚂','The engine is loud.'],['hedgehog','🦔','The hedgehog is prickly.']],
+      [['orange','🍊','I peel an orange.'],['sponge','🧽','Wash with a sponge.']]],
+  zh: [[], [['division','➗','We learn division at school.'],['pleasure','😊','It is a pleasure to meet you.']], []],
+  dh: [[['there','👉','There is my bag.'],['them','🤗','Give them a hug.']],
+       [['smoothie','🥤','I drink a smoothie.'],['clothing','👕','Fold your clothing.']], []],
+  st: [[['storm','🌩️','The storm is loud.'],['stew','🍲','The stew is hot.']],
+       [['lobster','🦞','The lobster is red.'],['poster','🖼️','Hang the poster on the wall.']],
+       [['chest','🧰','The chest is full of gold.'],['breakfast','🥣','I eat breakfast.']]],
+};
+
 const mk = (raw: Record<string, [string, string, string][][]>, level: 1 | 2): Word[] => SOUNDS.flatMap((s) =>
   POSITIONS.flatMap((pos, pi) =>
     raw[s.id][pi].map(([word, emoji, sentence]) => ({ id: `${s.id}-${pos}-${word}`, soundId: s.id, position: pos, word, emoji, sentence, level })),
   ),
 );
 
-export const WORDS: Word[] = [...mk(RAW, 1), ...mk(RAW2, 2)];
+export const WORDS: Word[] = [...mk(RAW, 1), ...mk(RAW3, 1), ...mk(RAW2, 2)];
+
+/** Words moved to a different list. Old ids still lead to the word, so saved practice history keeps working. */
+export const MOVED_WORD_IDS: Record<string, string> = { 'f-medial-giraffe': 'f-final-giraffe' };
 export type Band = '3-4' | '5-6' | '7-8';
 
 /** Core words first for ages 3-4; core then stretch for 5-6; stretch first for 7-8. Custom words always last. */
@@ -315,7 +393,5 @@ export function wordsFor(soundId: string, position: Position, custom: Word[] = [
   const stretch = all.filter((w) => w.level === 2);
   const main = band === '3-4' ? core : band === '5-6' ? [...core, ...stretch] : [...stretch, ...core];
   const exactCustom = custom.filter((w) => w.soundId === soundId && w.position === position);
-  const soundCustom = custom.filter((w) => w.soundId === soundId);
-  const addedCustom = exactCustom.length > 0 ? exactCustom : (main.length === 0 ? soundCustom : []);
-  return [...main, ...addedCustom];
+  return [...main, ...exactCustom];
 }

@@ -5,7 +5,7 @@ import { Platform } from 'react-native';
 export async function persistFile(uri: string | undefined, prefix = 'rec'): Promise<string | undefined> {
   if (!uri) return undefined;
   if (Platform.OS === 'web') {
-    if (uri.startsWith('blob:') && prefix === 'img') {
+    if (uri.startsWith('blob:')) {
       try {
         const resp = await fetch(uri);
         const blob = await resp.blob();

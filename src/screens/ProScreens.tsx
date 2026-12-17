@@ -1,15 +1,24 @@
-import React, { useState } from 'react';
-import { Alert, Platform, Pressable, Share, TextInput, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Alert, Platform, Pressable, ScrollView, Share, TextInput, View } from 'react-native';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import * as ImagePicker from 'expo-image-picker';
-import { RecordingPresets, requestRecordingPermissionsAsync, setAudioModeAsync, useAudioRecorder } from 'expo-audio';
+import { getRecordingPermissionsAsync, requestRecordingPermissionsAsync, setAudioModeAsync, useAudioRecorder } from 'expo-audio';
 import { buildReportHtml } from '../lib/report';
 import { persistFile } from '../lib/recordings';
-import { playUri } from '../audio';
+import { MOBILE_VOICE_RECORDER_OPTIONS, openMicSettings, playUri, stopAllPlayback, useSpeak } from '../audio';
+import { Pic } from '../art/Pic';
 import { WordPic } from '../art/WordPic';
 import { Button, Card, Chip, Muted, Pill, Row, Screen, T } from '../ui';
-import { POSITIONS, Position, SOUNDS, createCustomSound, soundById } from '../data/sounds';
+import { POSITIONS, Position, createCustomSound } from '../data/sounds';
+import {
+  clampPosition,
+  createCustomWordEntry,
+  guessSoundForWord,
+  isDefaultSentence,
+  positionLabel,
+  wordStats,
+} from '../lib/customWords';
 import { masteryFor } from '../lib/mastery';
 import { daysAgo } from '../lib/date';
 import { uid, useStore } from '../store';
@@ -18,20 +27,6 @@ import { Accent, colors, layout, soft } from '../theme';
 import { withPin } from './PinGate';
 
 const input = { minHeight: layout.tap, borderRadius: 16, borderWidth: 2, borderColor: colors.border, backgroundColor: colors.white, paddingHorizontal: 16, fontSize: 17, color: colors.ink } as const;
-
-function guessSoundForWord(w: string): { soundId: string; pos: Position } | null {
-  const clean = w.trim().toLowerCase();
-  if (!clean) return null;
-  if (clean.startsWith('sh')) return { soundId: 'sh', pos: 'initial' };
-  if (clean.startsWith('ch')) return { soundId: 'ch', pos: 'initial' };
-  if (clean.startsWith('th')) return { soundId: 'th', pos: 'initial' };
-  const first = clean[0];
-  if (first === 'c' || first === 'k') return { soundId: 'k', pos: 'initial' };
-  if (['p', 'b', 'm', 't', 'd', 'n', 'g', 'f', 'v', 's', 'z', 'r', 'l', 'h', 'w', 'y', 'j'].includes(first)) {
-    return { soundId: first, pos: 'initial' };
-  }
-  return null;
-}
 
 const BLEND_CUES: Record<string, { cue: string; emoji: string; accent: Accent }> = {
   tr: { cue: 'Tap tongue tip behind top teeth for /t/, then pull tongue back for /r/.', emoji: '🚂', accent: 'coral' },
@@ -65,8 +60,9 @@ const BLEND_CUES: Record<string, { cue: string; emoji: string; accent: Accent }>
 };
 
 const POPULAR_SOUND_EMOJIS = [
-  '⭐', '🌟', '🚂', '🥁', '🎈', '✈️', '🚗', '🚀', '🕷️', '🌸',
-  '🐸', '🍇', '🦀', '🍓', '🐶', '🐱', '🦁', '🐰', '🐻', '🐬',
+  '🐍', '🗣️', '👄', '💬', '🎤', '🔊', '🐝', '🐦', '⭐', '🌟',
+  '🚂', '🥁', '🎈', '✈️', '🚗', '🚀', '🕷️', '🌸', '🐸', '🍇',
+  '🦀', '🍓', '🐶', '🐱', '🦁', '🐰', '🐻', '🐬',
   '🐟', '🍪', '🍎', '⚽', '🎸', '🌈', '👑', '💎', '🔔', '🎯'
 ];
 
@@ -103,9 +99,14 @@ function guessEmojiForWord(w: string): string | null {
 
 function CustomWordsInner() {
   const { s, profile, set, allSounds, addCustomSound, deleteCustomSound } = useStore();
-  const { go } = useNav();
+  const { go, openSound } = useNav();
+  const speak = useSpeak();
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView> | null>(null);
   const [soundId, setSoundId] = useState('s');
   const [position, setPosition] = useState<Position>('initial');
+  const [soundTouched, setSoundTouched] = useState(false);
+  const [posTouched, setPosTouched] = useState(false);
+  const [emojiTouched, setEmojiTouched] = useState(false);
   const [word, setWord] = useState('');
   const [emoji, setEmoji] = useState('⭐');
   const [sentence, setSentence] = useState('');
@@ -113,7 +114,8 @@ function CustomWordsInner() {
   const [image, setImage] = useState<string | undefined>();
   const [voice, setVoice] = useState<string | undefined>();
   const [rec, setRec] = useState(false);
-  const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
+  const [savedBanner, setSavedBanner] = useState<{ word: string; soundId: string; position: Position } | null>(null);
+  const recorder = useAudioRecorder(MOBILE_VOICE_RECORDER_OPTIONS);
 
   // New Custom Sound state
   const [showAddSound, setShowAddSound] = useState(false);
@@ -121,6 +123,14 @@ function CustomWordsInner() {
   const [newSoundEmoji, setNewSoundEmoji] = useState('⭐');
   const [newSoundCue, setNewSoundCue] = useState('');
   const [newSoundAccent, setNewSoundAccent] = useState<Accent>('coral');
+  const [newSoundPositions, setNewSoundPositions] = useState<Position[]>(POSITIONS);
+
+  useEffect(() => () => {
+    if (rec) {
+      recorder.stop().catch(() => {});
+      setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true }).catch(() => {});
+    }
+  }, [rec, recorder]);
 
   const handleSoundSymbolChange = (sym: string) => {
     setNewSoundSymbol(sym);
@@ -162,86 +172,117 @@ function CustomWordsInner() {
         await recorder.stop();
         if (recorder.uri) setVoice(await persistFile(recorder.uri, 'voice'));
       } catch {}
+      setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true, shouldRouteThroughEarpiece: false }).catch(() => {});
       return;
     }
     try {
-      const p = await requestRecordingPermissionsAsync();
-      if (!p.granted) return Alert.alert('Microphone is off', 'Allow the microphone in Settings to record your voice.');
-      await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
+      stopAllPlayback();
+      if (Platform.OS === 'web') {
+        if (typeof window !== 'undefined' && !window.isSecureContext) {
+          Alert.alert('Microphone requires HTTPS', 'Open this site over HTTPS to record your voice.');
+          return;
+        }
+      } else {
+        let p = await getRecordingPermissionsAsync();
+        if (!p.granted) p = await requestRecordingPermissionsAsync();
+        if (!p.granted) {
+          if (p.canAskAgain === false) {
+            Alert.alert('Microphone is off', 'Allow microphone access for Angel Artic in Phone Settings.', [
+              { text: 'Cancel', style: 'cancel' },
+              { text: 'Open Settings', onPress: () => { openMicSettings(); } },
+            ]);
+          } else {
+            Alert.alert('Microphone is off', 'Allow the microphone when prompted to record your voice.');
+          }
+          return;
+        }
+      }
+      try {
+        const st = recorder.getStatus();
+        if (st.isRecording || (Platform.OS !== 'web' && st.canRecord)) await recorder.stop();
+      } catch {}
+      await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true, shouldRouteThroughEarpiece: false });
       await recorder.prepareToRecordAsync();
       recorder.record();
       setRec(true);
-    } catch {}
+    } catch (e: any) {
+      setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true, shouldRouteThroughEarpiece: false }).catch(() => {});
+      const msg = String(e?.message ?? e ?? '');
+      const name = String(e?.name ?? '');
+      if (/notallowed|permission/i.test(msg) || /NotAllowedError|PermissionDeniedError/i.test(name)) {
+        Alert.alert('Microphone is off', 'Allow microphone access in your browser or phone settings to record.');
+      } else {
+        Alert.alert('Microphone error', 'Could not start recording. Close any other app using the microphone and try again.');
+      }
+    }
   };
 
   const mine = s.custom.filter((c) => c.profileId === profile?.id);
+  const selectedSound = allSounds.find((x) => x.id === soundId);
+  const availablePositions = selectedSound?.positions ?? POSITIONS;
 
   const startEdit = (c: any) => {
+    setSavedBanner(null);
     setEditingId(c.id);
     setWord(c.word);
     setEmoji(c.emoji || '⭐');
     setSoundId(c.soundId);
-    setPosition(c.position);
+    setSoundTouched(true);
+    setPosTouched(true);
+    setEmojiTouched(true);
+    const editSound = allSounds.find((x) => x.id === c.soundId);
+    setPosition(clampPosition(c.position, editSound?.positions ?? POSITIONS));
     setImage(c.imageUri);
     setVoice(c.voiceUri);
-    setSentence(c.sentence && !c.sentence.startsWith('Say "') ? c.sentence : '');
+    setSentence(isDefaultSentence(c.sentence, c.word) ? '' : c.sentence);
+    scrollRef.current?.scrollTo({ y: 0, animated: true });
   };
 
-  const cancelEdit = () => {
+  const resetForm = () => {
     setEditingId(null);
     setWord('');
     setEmoji('⭐');
     setSentence('');
     setImage(undefined);
     setVoice(undefined);
+    setSoundTouched(false);
+    setPosTouched(false);
+    setEmojiTouched(false);
   };
 
   const saveWord = () => {
     if (!word.trim() || !profile) return;
-    const w = word.trim().toLowerCase();
-    const cleanSent = sentence.trim() || `Say "${w}".`;
+    const targetSound = allSounds.find((x) => x.id === soundId);
+    const nextPos = clampPosition(position, targetSound?.positions ?? POSITIONS);
+    const entry = createCustomWordEntry({
+      id: editingId ?? `c-${uid()}`,
+      profileId: profile.id,
+      soundId,
+      position: nextPos,
+      availablePositions: targetSound?.positions ?? POSITIONS,
+      word,
+      emoji,
+      sentence,
+      imageUri: image,
+      voiceUri: voice,
+    });
 
     if (editingId) {
       set((st) => ({
         ...st,
-        custom: st.custom.map((item) =>
-          item.id === editingId
-            ? {
-                ...item,
-                word: w,
-                soundId,
-                position,
-                emoji: emoji.trim() || '⭐',
-                sentence: cleanSent,
-                imageUri: image,
-                voiceUri: voice,
-              }
-            : item
-        ),
+        custom: st.custom.map((item) => (item.id === editingId ? entry : item)),
       }));
-      cancelEdit();
+      setSavedBanner({ word: entry.word, soundId: entry.soundId, position: entry.position });
+      resetForm();
       return;
     }
 
     set((st) => ({
       ...st,
-      custom: [
-        ...st.custom,
-        {
-          id: `c-${uid()}`,
-          profileId: profile.id,
-          soundId,
-          position,
-          word: w,
-          emoji: emoji.trim() || '⭐',
-          sentence: cleanSent,
-          custom: true,
-          imageUri: image,
-          voiceUri: voice,
-        },
-      ],
+      custom: [...st.custom, entry],
     }));
-    cancelEdit();
+    setSavedBanner({ word: entry.word, soundId: entry.soundId, position: entry.position });
+    resetForm();
   };
 
   const confirmDelete = (id: string, wordName: string) => {
@@ -254,7 +295,7 @@ function CustomWordsInner() {
           text: 'Delete',
           style: 'destructive',
           onPress: () => {
-            if (editingId === id) cancelEdit();
+            if (editingId === id) resetForm();
             set((st) => ({ ...st, custom: st.custom.filter((x) => x.id !== id) }));
           },
         },
@@ -262,15 +303,48 @@ function CustomWordsInner() {
     );
   };
 
+  const playCustomWord = (c: { word: string; voiceUri?: string }) => {
+    if (c.voiceUri) playUri(c.voiceUri, { onError: () => speak(c.word) });
+    else speak(c.word);
+  };
+
+  const practiceCustomWord = (wordId: string) => {
+    if (s.micChecked) go('Record', { wordId, mode: 'custom' });
+    else go('MicCheck', { next: { name: 'Record', params: { wordId, mode: 'custom' } } });
+  };
+
   return (
-    <Screen title={editingId ? 'Edit Custom Word' : 'Custom Words'} onBack>
+    <Screen title={editingId ? 'Edit Custom Word' : 'Custom Words'} onBack scrollRef={scrollRef}>
       <Muted>Add your family words, pets, or names with real photos and your own voice!</Muted>
+
+      {/* Saved Confirmation Banner */}
+      {savedBanner && (
+        <Card accent="green" style={{ gap: 8 }}>
+          <Row style={{ alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+            <View style={{ flex: 1 }}>
+              <T k="bodyBold" color={colors.ink}>✅ "{savedBanner.word}" saved for {profile?.name ?? 'child'}!</T>
+              <Muted k="caption">
+                Added to My Words on Home and /{savedBanner.soundId}/ Words ({positionLabel(savedBanner.position)}).
+              </Muted>
+            </View>
+            <Button small outline label="✕" onPress={() => setSavedBanner(null)} color="green" />
+          </Row>
+          <Row style={{ gap: 8 }}>
+            <Button
+              small
+              label={`Open /${savedBanner.soundId}/ Words`}
+              color="teal"
+              onPress={() => openSound(savedBanner.soundId)}
+            />
+          </Row>
+        </Card>
+      )}
 
       {/* Editing Banner */}
       {editingId && (
         <Row style={{ alignItems: 'center', justifyContent: 'space-between', backgroundColor: soft.violet, padding: 12, borderRadius: 16 }}>
           <T k="bodyBold" color={colors.violet}>✏️ Editing "{word}"</T>
-          <Button small outline label="✕ Cancel Edit" onPress={cancelEdit} color="coral" />
+          <Button small outline label="✕ Cancel Edit" onPress={resetForm} color="coral" />
         </Row>
       )}
 
@@ -292,11 +366,15 @@ function CustomWordsInner() {
               label={preset.label}
               on={false}
               onPress={() => {
+                setSavedBanner(null);
                 setWord(preset.word);
                 setEmoji(preset.emoji);
                 setSoundId(preset.sound);
                 setPosition(preset.pos as Position);
                 setSentence(preset.sent);
+                setSoundTouched(true);
+                setPosTouched(true);
+                setEmojiTouched(true);
               }}
               color="violet"
             />
@@ -307,14 +385,16 @@ function CustomWordsInner() {
       {/* Target Sound Selector */}
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginTop: 6 }}>
         <T k="heading" style={{ flexShrink: 1 }}>1. Choose target sound</T>
-        <Button
-          small
-          outline={!showAddSound}
-          label={showAddSound ? '✕ Close Form' : '+ Add Custom Sound'}
-          color="coral"
-          onPress={() => setShowAddSound((v) => !v)}
-          style={{ minHeight: 40, paddingHorizontal: 14 }}
-        />
+        {!showAddSound && (
+          <Button
+            small
+            outline
+            label="+ Add Custom Sound"
+            color="coral"
+            onPress={() => setShowAddSound(true)}
+            style={{ minHeight: 40, paddingHorizontal: 14 }}
+          />
+        )}
       </View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {allSounds.map((x) => (
@@ -322,7 +402,11 @@ function CustomWordsInner() {
             key={x.id}
             label={`${x.label}${x.group === 'Custom' ? ' ' + x.emoji : ''}`}
             on={soundId === x.id}
-            onPress={() => setSoundId(x.id)}
+            onPress={() => {
+              setSoundId(x.id);
+              setSoundTouched(true);
+              setPosition((cur) => clampPosition(cur, x.positions));
+            }}
             color={x.accent}
           />
         ))}
@@ -331,8 +415,8 @@ function CustomWordsInner() {
       {/* Inline Create Custom Sound Form */}
       {showAddSound && (
         <Card accent="coral" style={{ gap: 10, marginTop: 4 }}>
-          <Row style={{ alignItems: 'center', justifyContent: 'space-between' }}>
-            <T k="bodyBold" color={colors.coral}>✨ Create Custom Sound or Blend</T>
+          <Row style={{ alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
+            <T k="bodyBold" color={colors.coral} style={{ flex: 1, minWidth: 180 }}>✨ Create Custom Sound or Blend</T>
             <Button small outline label="✕ Close" color="coral" onPress={() => setShowAddSound(false)} />
           </Row>
           <Muted k="caption">Add target blends like /tr/, /bl/, /sp/, /cl/, /dr/ or any speech target you want to practice.</Muted>
@@ -350,7 +434,7 @@ function CustomWordsInner() {
           <T k="caption" color={colors.ink}>Emoji icon (tap to select or type):</T>
           <Row style={{ alignItems: 'center', gap: 10 }}>
             <View style={{ width: 52, height: 52, borderRadius: 16, backgroundColor: soft[newSoundAccent], alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors[newSoundAccent] }}>
-              <T style={{ fontSize: 28 }}>{newSoundEmoji || '⭐'}</T>
+              <Pic emoji={newSoundEmoji || '⭐'} size={34} />
             </View>
             <TextInput
               value={newSoundEmoji}
@@ -376,7 +460,7 @@ function CustomWordsInner() {
                   borderColor: newSoundEmoji === em ? colors[newSoundAccent] : colors.border,
                 }}
               >
-                <T style={{ fontSize: 18 }}>{em}</T>
+                <Pic emoji={em} size={25} />
               </Pressable>
             ))}
           </View>
@@ -410,6 +494,28 @@ function CustomWordsInner() {
             </Muted>
           </View>
 
+          <T k="caption" color={colors.ink}>Available positions in words:</T>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+            {POSITIONS.map((pos) => {
+              const on = newSoundPositions.includes(pos);
+              return (
+                <Chip
+                  key={pos}
+                  label={positionLabel(pos)}
+                  on={on}
+                  color={newSoundAccent}
+                  onPress={() => {
+                    if (on && newSoundPositions.length === 1) return;
+                    const next = on
+                      ? newSoundPositions.filter((p) => p !== pos)
+                      : POSITIONS.filter((p) => p === pos || newSoundPositions.includes(p));
+                    setNewSoundPositions(next);
+                  }}
+                />
+              );
+            })}
+          </View>
+
           <Button
             label="Save & Use This Sound"
             color="coral"
@@ -419,15 +525,21 @@ function CustomWordsInner() {
                 return Alert.alert('Missing sound symbol', 'Please enter a sound symbol, like "tr" or "bl".');
               }
               if (allSounds.some((x) => x.id === clean)) {
+                const existing = allSounds.find((x) => x.id === clean)!;
                 setSoundId(clean);
+                setSoundTouched(true);
+                setPosition((cur) => clampPosition(cur, existing.positions));
                 setShowAddSound(false);
                 return Alert.alert('Sound exists', `/${clean}/ is already in your sounds list!`);
               }
-              const created = createCustomSound(clean, newSoundEmoji, newSoundCue, newSoundAccent);
+              const created = createCustomSound(clean, newSoundEmoji, newSoundCue, newSoundAccent, newSoundPositions);
               addCustomSound(created);
               setSoundId(clean);
+              setSoundTouched(true);
+              setPosition((cur) => clampPosition(cur, created.positions));
               setNewSoundSymbol('');
               setNewSoundCue('');
+              setNewSoundPositions(POSITIONS);
               setShowAddSound(false);
             }}
           />
@@ -467,14 +579,14 @@ function CustomWordsInner() {
       {/* Word Position */}
       <T k="heading" style={{ marginTop: 4 }}>2. Sound position in word</T>
       <View style={{ flexDirection: 'row', gap: 8, width: '100%' }}>
-        {POSITIONS.map((p) => {
-          const short = p === 'initial' ? 'Start' : p === 'medial' ? 'Middle' : 'End';
+        {availablePositions.map((p) => {
+          const short = positionLabel(p);
           const sub = p === 'initial' ? 'Initial' : p === 'medial' ? 'Medial' : 'Final';
           const on = position === p;
           return (
             <Pressable
               key={p}
-              onPress={() => setPosition(p)}
+              onPress={() => { setPosition(p); setPosTouched(true); }}
               style={{
                 flex: 1,
                 minHeight: 48,
@@ -498,6 +610,11 @@ function CustomWordsInner() {
           );
         })}
       </View>
+      {availablePositions.length < 3 && (
+        <Muted k="caption">
+          /{soundId}/ is practised in {availablePositions.map(positionLabel).join(' & ')} positions.
+        </Muted>
+      )}
 
       {/* Word and Emoji Input */}
       <T k="heading" style={{ marginTop: 4 }}>3. Word & picture</T>
@@ -506,14 +623,14 @@ function CustomWordsInner() {
         onChangeText={(val) => {
           setWord(val);
           if (!editingId) {
-            const guess = guessSoundForWord(val);
+            const guess = guessSoundForWord(val, allSounds);
             if (guess) {
-              setSoundId(guess.soundId);
-              setPosition(guess.pos);
+              if (!soundTouched) setSoundId(guess.soundId);
+              if (!posTouched && !soundTouched) setPosition(guess.pos);
             }
             const guessedEmoji = guessEmojiForWord(val);
-            if (guessedEmoji && (!emoji || emoji === '⭐')) {
-              setEmoji(guessedEmoji);
+            if (!emojiTouched) {
+              setEmoji(guessedEmoji ?? '⭐');
             }
           }
         }}
@@ -525,11 +642,11 @@ function CustomWordsInner() {
       <T k="caption" color={colors.ink}>Picture icon / Emoji (tap to pick or type):</T>
       <Row style={{ alignItems: 'center', gap: 10 }}>
         <View style={{ width: 48, height: 48, borderRadius: 14, backgroundColor: soft.coral, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.coral }}>
-          <T style={{ fontSize: 26 }}>{emoji || '⭐'}</T>
+          <Pic emoji={emoji || '⭐'} size={32} />
         </View>
         <TextInput
           value={emoji}
-          onChangeText={setEmoji}
+          onChangeText={(val) => { setEmoji(val); setEmojiTouched(true); }}
           placeholder="Pick emoji below or type (e.g. 🐶)"
           placeholderTextColor={colors.muted}
           style={[input, { flex: 1 }]}
@@ -539,7 +656,7 @@ function CustomWordsInner() {
         {POPULAR_WORD_EMOJIS.map((em) => (
           <Pressable
             key={em}
-            onPress={() => setEmoji(em)}
+            onPress={() => { setEmoji(em); setEmojiTouched(true); }}
             style={{
               width: 36,
               height: 36,
@@ -551,7 +668,7 @@ function CustomWordsInner() {
               borderColor: emoji === em ? colors.coral : colors.border,
             }}
           >
-            <T style={{ fontSize: 18 }}>{em}</T>
+            <Pic emoji={em} size={24} />
           </Pressable>
         ))}
       </View>
@@ -621,32 +738,35 @@ function CustomWordsInner() {
       <T k="heading" style={{ marginTop: 16 }}>My Custom Words ({mine.length})</T>
       {mine.length === 0 && <Muted>No custom words added yet. Add one above to see it here and on the main page!</Muted>}
       {mine.map((c) => {
-        const attempts = (profile?.attempts || []).filter((a) => a.wordId === c.id && a.status === 'scored');
-        const tries = attempts.length;
-        const avg = tries > 0 ? Math.round(attempts.reduce((sum, a) => sum + a.score, 0) / tries) : null;
+        const stats = wordStats(profile?.attempts || [], c.id);
         return (
-          <Card key={c.id}>
+          <Card key={c.id} style={{ gap: 12 }}>
             <Row style={{ alignItems: 'center', gap: 12 }}>
               <WordPic w={c} size={54} />
-              <View style={{ flex: 1, gap: 4 }}>
-                <Row style={{ alignItems: 'center', gap: 6 }}>
-                  <T k="heading">{c.word}</T>
-                  {tries > 0 ? (
-                    <Pill
-                      label={`🎯 ${tries} tries · ${avg}%`}
-                      color={avg! >= 80 ? 'green' : avg! >= 60 ? 'sunny' : 'coral'}
-                    />
-                  ) : (
-                    <Pill label="New ⭐" color="teal" />
-                  )}
-                </Row>
-                <Muted k="caption">Sound /{c.soundId}/ · {c.position}</Muted>
+              <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
+                <T k="heading" style={{ flexShrink: 1 }}>{c.word}</T>
+                <Muted k="caption">
+                  Sound /{c.soundId}/ · {positionLabel(c.position)} · {c.voiceUri ? '🎙️ Parent voice' : '🔊 Auto voice'}
+                </Muted>
+                {!isDefaultSentence(c.sentence, c.word) && (
+                  <Muted k="caption" numberOfLines={2}>“{c.sentence}”</Muted>
+                )}
+                {stats.tries > 0 ? (
+                  <Pill
+                    label={`🎯 ${stats.label}`}
+                    color={stats.avg! >= 80 ? 'green' : stats.avg! >= 60 ? 'sunny' : 'coral'}
+                  />
+                ) : (
+                  <Pill label="New ⭐" color="teal" />
+                )}
               </View>
-              {c.voiceUri && <Button small label="▶" onPress={() => playUri(c.voiceUri!)} color="sky" />}
-              <Button small label="Practise" onPress={() => (s.micChecked ? go('Record', { wordId: c.id, mode: 'custom' }) : go('MicCheck'))} color="teal" />
-              <Button small outline label="✏️" onPress={() => startEdit(c)} color="violet" />
-              <Button small outline label="🗑️" onPress={() => confirmDelete(c.id, c.word)} color="coral" />
             </Row>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+              <Button small label="🔊 Listen" onPress={() => playCustomWord(c)} color="sky" />
+              <Button small label="Practise" onPress={() => practiceCustomWord(c.id)} color="teal" />
+              <Button small outline label="✏️ Edit" onPress={() => startEdit(c)} color="violet" />
+              <Button small outline label="🗑️ Delete" onPress={() => confirmDelete(c.id, c.word)} color="coral" />
+            </View>
           </Card>
         );
       })}

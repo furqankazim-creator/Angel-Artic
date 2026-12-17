@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { runGate } from '../src/lib/gate.ts';
+import { applyMicGain, runGate } from '../src/lib/gate.ts';
 import { localScore, starsFor, isPass, isNearMiss } from '../src/lib/scoring.ts';
 import { masteryFor } from '../src/lib/mastery.ts';
 import { mapAzureResponse } from '../src/lib/azure.ts';
@@ -128,12 +128,13 @@ test('content: ids unique, every word has emoji and a sentence containing it', (
     assert.ok(w.sentence.toLowerCase().includes(w.word.toLowerCase()) || w.sentence.length > 8, w.id);
   }
 });
-test('content: 25 sounds, 4 core and 2 stretch words in each position the sound can occur', () => {
+test('content: 25 sounds, 4 to 6 core and 2 stretch words in each position the sound can occur', () => {
   assert.equal(SOUNDS.length, 25);
   for (const s of SOUNDS) for (const pos of ['initial', 'medial', 'final'] as const) {
     if (!s.positions.includes(pos)) { assert.equal(WORDS.filter((w) => w.soundId === s.id && w.position === pos).length, 0, `${s.id} ${pos} should be empty`); continue; }
     const ws = WORDS.filter((w) => w.soundId === s.id && w.position === pos);
-    assert.equal(ws.filter((w) => w.level === 1).length, 4, `${s.id} ${pos} core`);
+    const core = ws.filter((w) => w.level === 1).length;
+    assert.ok(core >= 4 && core <= 6, `${s.id} ${pos} core: ${core}`);
     assert.equal(ws.filter((w) => w.level === 2).length, 2, `${s.id} ${pos} stretch`);
   }
 });
@@ -143,9 +144,44 @@ test('content: every sound has info; bands reference real sounds', () => {
 });
 test('age bands and word order', () => {
   assert.equal(bandFor(4), '3-4'); assert.equal(bandFor(6), '5-6'); assert.equal(bandFor(8), '7-8');
-  assert.equal(wordsFor('s', 'initial', [], '3-4').length, 4);
-  assert.equal(wordsFor('s', 'initial', [], '5-6').length, 6);
+  assert.equal(wordsFor('s', 'initial', [], '3-4').length, 6);
+  assert.equal(wordsFor('s', 'initial', [], '5-6').length, 8);
   assert.equal(wordsFor('s', 'initial', [], '7-8')[0].level, 2);
+});
+// Spellings each sound can have. A rough guard: it catches a word filed under the wrong sound or position.
+const SPELL: Record<string, string[]> = {
+  p: ['p'], b: ['b'], m: ['m'], t: ['t'], d: ['d'], n: ['n', 'kn'], k: ['c', 'k', 'ch', 'q', 'x'], g: ['g'], f: ['f', 'ph', 'gh'],
+  v: ['v'], s: ['s', 'c', 'x'], z: ['z', 's', 'x'], r: ['r', 'wr'], l: ['l'], sh: ['sh', 'ti', 'ci', 'ce', 'ss', 'ch'], ch: ['ch', 't'],
+  th: ['th'], h: ['h', 'wh'], w: ['w', 'wh', 'u', 'o'], y: ['y', 'u', 'i'], ng: ['ng', 'n'], j: ['j', 'g', 'dg'], st: ['st'],
+  zh: ['s', 'g', 'z'], dh: ['th'],
+};
+test('content: every word spells its sound in the position it is filed under', () => {
+  for (const w of WORDS) {
+    const word = w.word.toLowerCase();
+    const sp = SPELL[w.soundId];
+    const ok = w.position === 'initial' ? sp.some((x) => word.startsWith(x))
+      : w.position === 'final' ? sp.some((x) => word.replace(/(e|es|s|ue)$/, '').endsWith(x) || word.endsWith(x))
+      : sp.some((x) => word.slice(1, -1).includes(x));
+    assert.ok(ok, `${w.id}: "${w.word}" does not spell /${w.soundId}/ ${w.position}`);
+  }
+});
+test('content: no word repeated inside one sound deck', () => {
+  for (const s of SOUNDS) {
+    const ws = WORDS.filter((w) => w.soundId === s.id).map((w) => w.word);
+    assert.equal(new Set(ws).size, ws.length, `${s.id}: ${ws.filter((x, i) => ws.indexOf(x) !== i)}`);
+  }
+});
+test('phrases: easy, medium and hard tiers grow in length, and ages get the right tiers', () => {
+  for (const s of SOUNDS) {
+    const all = allItems(s.id, 'phrase');
+    assert.equal(all.length, 9, s.id);
+    const len = (i: number) => all[i].word.split(' ').length;
+    for (let i = 6; i < 9; i++) assert.ok(len(i) >= 4 && len(i) <= 6, `${s.id} hard: ${all[i].word}`);
+    assert.ok(PHRASE_PIC[all[8].word], `${s.id} hard phrase has a picture: ${all[8].word}`);
+  }
+  assert.equal(itemsFor('s', 'phrase', '3-4').length, 3);
+  assert.equal(itemsFor('s', 'phrase', '5-6').length, 6);
+  assert.equal(itemsFor('s', 'phrase', '7-8').length, 9);
 });
 test('content: no voiced th words in the voiceless th deck', () => {
   const bad = ['mother', 'father', 'feather', 'the', 'this', 'that', 'brother'];
@@ -153,6 +189,7 @@ test('content: no voiced th words in the voiceless th deck', () => {
 });
 
 import { LEVELS, ALL_ITEMS, itemsFor, ladder, levelOfWordId, isGeneratedId, allItems } from '../src/data/levels.ts';
+import { PHRASE_PIC } from '../src/data/scenes.ts';
 
 test('ladder: every sound has items at every level; ids unique', () => {
   for (const s of SOUNDS) for (const l of LEVELS) if (l.id !== 'word' && !(['zh', 'dh'].includes(s.id) && l.id === 'syllable')) assert.ok(allItems(s.id, l.id).length > 0, `${s.id} ${l.id}`);
@@ -314,3 +351,104 @@ test('custom sounds: creation and resolution', () => {
   assert.equal(fallback.group, 'Custom');
 });
 
+import {
+  clampPosition,
+  createCustomWordEntry,
+  guessSoundForWord,
+  positionLabel,
+  resolveWordAudio,
+  wordStats,
+} from '../src/lib/customWords.ts';
+
+test('custom words: position depends on sound and clamps cleanly', () => {
+  const hSound = soundById('h');
+  const ngSound = soundById('ng');
+  assert.deepEqual(hSound.positions, ['initial', 'medial']);
+  assert.deepEqual(ngSound.positions, ['medial', 'final']);
+  assert.equal(clampPosition('final', hSound.positions), 'initial');
+  assert.equal(clampPosition('initial', ngSound.positions), 'medial');
+  assert.equal(positionLabel('initial'), 'Start');
+  assert.equal(positionLabel('medial'), 'Middle');
+  assert.equal(positionLabel('final'), 'End');
+});
+
+test('custom words: creation, matching position in wordsFor, and audio resolution', () => {
+  const custom = createCustomWordEntry({
+    id: 'c-1',
+    profileId: 'child-a',
+    soundId: 's',
+    position: 'final',
+    availablePositions: soundById('s').positions,
+    word: '  Oreo  ',
+    emoji: '🍪',
+    sentence: 'Oreo is sweet!',
+    imageUri: 'file://oreo.jpg',
+    voiceUri: 'file://oreo.m4a',
+  });
+  assert.equal(custom.word, 'Oreo');
+  assert.equal(custom.profileId, 'child-a');
+  assert.equal(custom.position, 'final');
+  assert.deepEqual(resolveWordAudio(custom), { type: 'recording', uri: 'file://oreo.m4a' });
+
+  const ttsWord = createCustomWordEntry({
+    id: 'c-2',
+    profileId: 'child-a',
+    soundId: 'b',
+    position: 'initial',
+    word: 'Bella',
+  });
+  assert.equal(ttsWord.emoji, '⭐');
+  assert.equal(ttsWord.sentence, 'Say "Bella".');
+  assert.deepEqual(resolveWordAudio(ttsWord), { type: 'tts', text: 'Bella' });
+
+  // Appears in Practice -> Words ONLY when selected position matches saved position
+  const finalWords = wordsFor('s', 'final', [custom], '5-6');
+  const initialWords = wordsFor('s', 'initial', [custom], '5-6');
+  assert.ok(finalWords.some((w) => w.id === 'c-1'));
+  assert.ok(!initialWords.some((w) => w.id === 'c-1'));
+});
+
+test('custom words: tracks scored attempts, ignores no_speech, formats try count and average', () => {
+  const attempts: any[] = [
+    { wordId: 'c-1', status: 'scored', score: 80 },
+    { wordId: 'c-1', status: 'no_speech', score: 0 },
+    { wordId: 'c-2', status: 'scored', score: 100 },
+  ];
+  assert.deepEqual(wordStats(attempts, 'c-1'), { tries: 1, avg: 80, label: '1 try · 80%' });
+
+  attempts.push({ wordId: 'c-1', status: 'scored', score: 91 });
+  assert.deepEqual(wordStats(attempts, 'c-1'), { tries: 2, avg: 86, label: '2 tries · 86%' });
+  assert.deepEqual(wordStats(attempts, 'c-missing'), { tries: 0, avg: null, label: 'New ⭐' });
+});
+
+test('custom words: guessSoundForWord matches custom blends before single letters', () => {
+  const tr = createCustomSound('tr', '🚂', 'Tongue up then back', 'coral', ['initial', 'medial']);
+  assert.deepEqual(guessSoundForWord('train', [tr, ...SOUNDS]), { soundId: 'tr', pos: 'initial' });
+  assert.deepEqual(guessSoundForWord('ship', SOUNDS), { soundId: 'sh', pos: 'initial' });
+  assert.deepEqual(guessSoundForWord('cat', SOUNDS), { soundId: 'k', pos: 'initial' });
+});
+
+test('mic gain: boosts quiet phone mics while preserving silence floor', () => {
+  assert.equal(applyMicGain(-160, true), -160);
+  assert.equal(applyMicGain(-36, false), -36);
+  assert.equal(applyMicGain(-36, true), -28);
+  assert.equal(applyMicGain(-3, true), 0);
+  // Boosted quiet speech passes gate while boosted silence (-60 -> -52) stays rejected
+  assert.equal(runGate(rep(applyMicGain(-60, true), 20)).status, 'no_speech');
+  assert.equal(runGate(rep(applyMicGain(-36, true), 10)).status, 'ok');
+});
+
+
+import { MOVED_WORD_IDS } from '../src/data/sounds.ts';
+test('content: giraffe sits in the /f/ final list, and moved ids lead to a real word', () => {
+  assert.ok(WORDS.some((w) => w.id === 'f-final-giraffe'));
+  assert.ok(!WORDS.some((w) => w.id === 'f-medial-giraffe'));
+  for (const [from, to] of Object.entries(MOVED_WORD_IDS)) {
+    assert.ok(!WORDS.some((w) => w.id === from), from);
+    assert.ok(WORDS.some((w) => w.id === to), to);
+  }
+});
+test('content: no medial /t/ words where the t softens in everyday speech', () => {
+  const soft = ['water', 'butter', 'kitten', 'letter', 'spaghetti', 'hotdog', 'button', 'bottle', 'little', 'kitty'];
+  for (const w of WORDS.filter((x) => x.soundId === 't' && x.position === 'medial')) assert.ok(!soft.includes(w.word), w.word);
+});

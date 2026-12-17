@@ -12,6 +12,7 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StoreProvider, useStore } from './src/store';
 import { NavProvider, Tab, useNav } from './src/nav';
+import { Pic } from './src/art/Pic';
 import { T } from './src/ui';
 import { colors, soft } from './src/theme';
 import Onboarding from './src/screens/Onboarding';
@@ -38,9 +39,9 @@ const SCREENS: Record<string, React.ComponentType<any>> = {
 };
 const TABS: { key: Tab; label: string; icon: string }[] = [
   { key: 'Home', label: 'Sounds', icon: '🏠' },
-  { key: 'Practice', label: 'Practice', icon: '🃏' },
-  { key: 'Play', label: 'Play', icon: '📗' },
-  { key: 'Talk', label: 'Talk', icon: '💬' },
+  { key: 'Practice', label: 'Practice', icon: '🎤' },
+  { key: 'Play', label: 'Play', icon: '🎮' },
+  { key: 'Talk', label: 'Talk', icon: '📣' },
   { key: 'Parents', label: 'Parents', icon: '📊' },
 ];
 
@@ -302,7 +303,7 @@ function Root() {
                   borderColor: tab === t.key && !top ? '#FFC5C5' : 'transparent',
                 }}
               >
-                <T style={{ fontSize: 18, lineHeight: 20 }}>{t.icon}</T>
+                <Pic emoji={t.icon} size={22} />
                 <T
                   k="caption"
                   numberOfLines={1}

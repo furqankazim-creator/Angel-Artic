@@ -2,10 +2,11 @@ import React, { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Button, Card, Muted, Row, Screen, T } from '../ui';
 import { Waveform } from '../components';
-import { useMeterRecorder, useSpeak, playUri } from '../audio';
+import { openMicSettings, useMeterRecorder, useSpeak, playUri } from '../audio';
 import { GATE_MESSAGES, runGate } from '../lib/gate';
 import { isPass, localScore, starsFor } from '../lib/scoring';
 import { scoreWithAzure, scoreWithServer } from '../lib/azure';
+import { CLOUD_SCORING } from '../lib/features';
 import { Attempt, uid, useStore } from '../store';
 import { useNav } from '../nav';
 import { persistFile } from '../lib/recordings';
@@ -14,19 +15,32 @@ import { Mascot } from '../art/Mascot';
 import { dayKey } from '../lib/date';
 import { colors, soft } from '../theme';
 import { soundById } from '../data/sounds';
+import { isDefaultSentence } from '../lib/customWords';
 import { MouthAnim } from '../art/MouthAnim';
 
 export default function Record({ params }: { params: { wordId: string; mode: string } }) {
   const { s, wordById, addAttempt } = useStore();
-  const { replace, back } = useNav();
+  const { replace, back, go } = useNav();
   const speak = useSpeak();
-  const { start, stop, recording, status, levels, denied } = useMeterRecorder();
-  const w = wordById(params.wordId)!;
-  const sound = soundById(w.soundId, s.customSounds);
+  const { start, stop, recording, status, levels, denied, error } = useMeterRecorder();
+  const w = wordById(params.wordId);
+  const sound = w ? soundById(w.soundId, s.customSounds) : undefined;
   // Single sounds and syllables are not real words, so cloud scoring cannot judge them: local gate only.
-  const cloud = w.kind !== 'sound' && w.kind !== 'syllable';
+  const cloud = CLOUD_SCORING && w?.kind !== 'sound' && w?.kind !== 'syllable';
   const [message, setMessage] = useState<string | null>(null);
   const [showMouth, setShowMouth] = useState(false);
+
+  if (!w) {
+    return (
+      <Screen title="Your turn" onBack>
+        <Card>
+          <T k="bodyBold">This word is no longer available.</T>
+          <Muted>It may have been removed or belongs to another child profile.</Muted>
+        </Card>
+        <Button label="Go back" onPress={back} />
+      </Screen>
+    );
+  }
 
   const tap = async () => {
     if (recording) return stop();
@@ -57,11 +71,14 @@ export default function Record({ params }: { params: { wordId: string; mode: str
       <View style={{ alignItems: 'center', gap: 4 }}>
         <WordPic w={w} size={96} />
         {w.word.length > 14 ? <T k="heading" style={{ textAlign: 'center' }}>{w.word}</T> : <T k="bigWord">{w.word}</T>}
+        {w.custom && !isDefaultSentence(w.sentence, w.word) && (
+          <Muted k="caption" style={{ textAlign: 'center' }}>“{w.sentence}”</Muted>
+        )}
         <Row style={{ gap: 8, marginTop: 4, alignItems: 'center' }}>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Hear the target word"
-            onPress={() => (w.voiceUri ? playUri(w.voiceUri) : speak(w.word))}
+            onPress={() => (w.voiceUri ? playUri(w.voiceUri, { onError: () => speak(w.word) }) : speak(w.word))}
             style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: soft.sky, paddingHorizontal: 14, paddingVertical: 7, borderRadius: 999 }}
           >
             <T style={{ fontSize: 16 }}>🔊</T>
@@ -135,12 +152,29 @@ export default function Record({ params }: { params: { wordId: string; mode: str
         </Pressable>
       </View>
       {message && (
-        <Card accent="coral">
+        <Card accent="coral" style={{ gap: 8 }}>
           <T k="bodyBold">🙉 {message}</T>
-          <Muted k="caption" style={{ marginTop: 4 }}>No score for this one. It does not count against you.</Muted>
+          <Muted k="caption">No score for this one. It does not count against you.</Muted>
+          <Button
+            small
+            outline
+            label="🎙️ Mic Setup & Boost"
+            onPress={() => go('MicCheck', { next: { name: 'Record', params } })}
+            color="teal"
+          />
         </Card>
       )}
-      {denied && <T k="bodyBold" color={colors.coral}>The microphone is switched off. A grown-up can allow it in Settings.</T>}
+      {denied && (
+        <Card accent="coral" style={{ gap: 8 }}>
+          <T k="bodyBold" color={colors.coral}>The microphone is switched off. Allow it in Phone Settings to record.</T>
+          <Button small label="⚙️ Open Phone Settings" onPress={openMicSettings} color="coral" />
+        </Card>
+      )}
+      {error && (
+        <Card accent="coral">
+          <T k="bodyBold" color={colors.coral}>{error}</T>
+        </Card>
+      )}
       <Button label="Back to word" outline onPress={back} />
     </Screen>
   );

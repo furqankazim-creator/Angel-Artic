@@ -1,6 +1,6 @@
 // Downloads Microsoft Fluent 3D emoji (MIT licence) for every emoji the app uses, into assets/fluent/.
 // Usage: node scripts/build-fluent.mjs   (needs internet the first time; the glyph index is cached)
-import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from 'node:fs';
 
 const CACHE = 'scripts/fluent-glyphs.json';
 const RAW = 'https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/';
@@ -38,7 +38,8 @@ if (!index) {
 }
 
 // 2. every emoji the app uses
-const files = ['src/data/sounds.ts', 'src/data/extras.ts', 'src/screens/Talk.tsx', 'src/data/talkBoards.ts', 'src/data/adventure.ts', 'src/data/curriculum.ts', 'src/data/levels.ts', 'src/data/scenes.ts', 'src/data/promo.ts', 'src/screens/AngelTalkPromo.tsx', 'src/art/AdventureMap.tsx'].filter(existsSync);
+// every screen and data file, so button, pill and tab icons get a 3D picture too
+const files = ['App.tsx', ...readdirSync('src', { recursive: true }).filter((f) => /\.tsx?$/.test(f) && !/emojiMap|i18n|locales/.test(f)).map((f) => `src/${f}`)];
 const src = files.map((f) => readFileSync(f, 'utf8')).join('\n');
 const seg = new Intl.Segmenter('en', { granularity: 'grapheme' });
 const used = new Set();

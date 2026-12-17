@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Sound, SOUNDS, Word, WORDS } from './data/sounds';
+import { MOVED_WORD_IDS, Sound, SOUNDS, Word, WORDS } from './data/sounds';
 import { ALL_ITEMS, isGeneratedId } from './data/levels';
 import { bandFor } from './data/curriculum';
 import { OUTFITS, STICKERS, WORLDS } from './data/extras';
@@ -40,7 +40,7 @@ export interface Profile {
   challengeDay?: string;
   questDone?: string[];
 }
-export interface Settings { bigText: boolean; calm: boolean; contrast: boolean; slow: boolean; lang?: 'en' | 'ar' | 'es' | 'ur' }
+export interface Settings { bigText: boolean; calm: boolean; contrast: boolean; slow: boolean; micBoost?: boolean; lang?: 'en' | 'ar' | 'es' | 'ur' }
 export interface CustomWord extends Word { profileId: string }
 interface State {
   ready: boolean;
@@ -63,7 +63,7 @@ const KEY = 'angel-artic-v1';
 const initial: State = {
   ready: false, onboarded: false, micChecked: false, pin: '1234',
   profiles: [], activeId: '', custom: [], customSounds: [], azureKey: '', azureRegion: '', scoreUrl: '', scoreToken: '', recoveryWord: '',
-  settings: { bigText: false, calm: false, contrast: false, slow: false },
+  settings: { bigText: false, calm: false, contrast: false, slow: false, micBoost: false },
 };
 
 export const uid = () => Math.random().toString(36).slice(2, 10);
@@ -100,7 +100,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     (async () => {
       try {
         const raw = await AsyncStorage.getItem(KEY);
-        if (raw) setS({ ...initial, ...JSON.parse(raw), ready: true });
+        if (raw) {
+          const saved = JSON.parse(raw);
+          // Words that moved to another list keep their practice history under the new id.
+          if (Array.isArray(saved.profiles)) saved.profiles = saved.profiles.map((p: any) => ({
+            ...p, attempts: (p.attempts ?? []).map((a: any) => (MOVED_WORD_IDS[a.wordId] ? { ...a, wordId: MOVED_WORD_IDS[a.wordId] } : a)),
+          }));
+          setS({ ...initial, ...saved, ready: true });
+        }
         else setS((p) => ({ ...p, ready: true }));
       } catch { setS((p) => ({ ...p, ready: true })); }
       loaded.current = true;
@@ -150,7 +157,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const allWords = useMemo(() => [...WORDS, ...s.custom.filter((c) => c.profileId === profile?.id)], [s.custom, profile?.id]);
   const allSounds = useMemo(() => [...SOUNDS, ...(s.customSounds ?? [])], [s.customSounds]);
-  const wordById = useCallback((id: string) => allWords.find((w) => w.id === id) ?? ALL_ITEMS.find((w) => w.id === id), [allWords]);
+  const wordById = useCallback((raw: string) => {
+    const id = MOVED_WORD_IDS[raw] ?? raw;
+    return allWords.find((w) => w.id === id) ?? ALL_ITEMS.find((w) => w.id === id);
+  }, [allWords]);
 
   const addCustomSound = useCallback((snd: Sound) => {
     setS((st) => ({
@@ -188,7 +198,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       todayWordIds: todayScored.map((a) => a.wordId),
       missionWords, unlockedStickers: STICKERS.filter((k) => xp >= k.xp).length,
     };
-  }, [profile]);
+  }, [profile, allWords]);
 
   const value = useMemo(
     () => ({ s, profile, set, patchProfile, addProfile, addAttempt, replaceAttempt, derived, allWords, allSounds, addCustomSound, deleteCustomSound, wordById }),

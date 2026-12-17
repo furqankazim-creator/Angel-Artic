@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Animated, Easing, Pressable, StyleProp, TextInput, View, ViewStyle } from 'react-native';
 import { colors, soft } from './theme';
 import { Button, Card, Muted, Pill, Row, T } from './ui';
-import { useMeterRecorder } from './audio';
+import { openMicSettings, useMeterRecorder } from './audio';
 import { GATE_MESSAGES, runGate } from './lib/gate';
 import { useStore } from './store';
 import { useNav } from './nav';
@@ -38,7 +38,7 @@ export function LevelMeter({ db }: { db: number }) {
 /** Inline Mic Check used on onboarding: say "hello", the meter must reach green. */
 export function MicCheckCard({ name }: { name?: string }) {
   const { s, set } = useStore();
-  const { start, recording, denied } = useMeterRecorder();
+  const { start, recording, denied, error } = useMeterRecorder();
   const [db, setDb] = useState(-160);
   const [msg, setMsg] = useState<string | null>(null);
   const run = async () => {
@@ -58,12 +58,19 @@ export function MicCheckCard({ name }: { name?: string }) {
       <View style={{ height: 10, borderRadius: 5, backgroundColor: soft.violet, overflow: 'hidden' }}>
         <View style={{ width: `${pct * 100}%`, height: '100%', backgroundColor: db > -35 ? colors.green : colors.sky }} />
       </View>
-      <T k="bodyBold" color={s.micChecked ? '#04936F' : msg || denied ? colors.coral : colors.ink}>
-        {s.micChecked ? '✅ I can hear you!' : denied ? 'Microphone is off. Allow it in Settings.' : msg ?? 'Not tested yet'}
+      <T k="bodyBold" color={s.micChecked ? '#04936F' : msg || denied || error ? colors.coral : colors.ink}>
+        {s.micChecked ? '✅ I can hear you!' : denied ? 'Microphone is off. Allow it in Phone Settings.' : error ?? msg ?? 'Not tested yet'}
       </T>
-      <Pressable onPress={run} disabled={recording} style={{ alignSelf: 'flex-start', minHeight: 48, borderRadius: 16, backgroundColor: soft.violet, paddingHorizontal: 16, justifyContent: 'center' }}>
-        <T k="button">{recording ? 'Listening…' : '▶ Run Mic Check'}</T>
-      </Pressable>
+      <Row style={{ gap: 8, flexWrap: 'wrap' }}>
+        <Pressable onPress={run} disabled={recording} style={{ alignSelf: 'flex-start', minHeight: 48, borderRadius: 16, backgroundColor: soft.violet, paddingHorizontal: 16, justifyContent: 'center' }}>
+          <T k="button">{recording ? 'Listening…' : '▶ Run Mic Check'}</T>
+        </Pressable>
+        {denied && (
+          <Pressable onPress={openMicSettings} style={{ alignSelf: 'flex-start', minHeight: 48, borderRadius: 16, backgroundColor: soft.coral, paddingHorizontal: 14, justifyContent: 'center' }}>
+            <T k="bodyBold" color={colors.coral}>⚙️ Open Settings</T>
+          </Pressable>
+        )}
+      </Row>
     </View>
   );
 }

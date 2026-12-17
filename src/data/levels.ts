@@ -29,39 +29,39 @@ export const KEY: Record<string, string> = {
   v: 'van', s: 'sun', z: 'zebra', r: 'rabbit', l: 'lion', sh: 'ship', ch: 'chick', th: 'thumb',
   h: 'hat', w: 'wolf', y: 'yarn', ng: 'ring', j: 'jam', zh: 'vision', dh: 'this', st: 'star',
 };
-export const SOUND_ANCHORS = KEY;
+export const SOUND_ANCHORS: Record<string, string> = { ...KEY, s: 'snake' };
 
 /** Levels that make no sense for a sound (a voice cannot say these on their own, so no syllable drills). */
 const SKIP_LEVELS: Record<string, Level[]> = { zh: ['syllable'], dh: ['syllable'] };
 export const levelsFor = (soundId: string, band: Band): Level[] => BAND_LEVELS[band].levels.filter((l) => !SKIP_LEVELS[soundId]?.includes(l));
 
-// [easy two-word phrases, longer three-word phrases]
-const PHRASES: Record<string, [string[], string[]]> = {
-  p: [['pink pig', 'happy puppy', 'big cup'], ['a purple pen', 'pat the puppy', 'pick up the pear']],
-  b: [['big ball', 'baby bear', 'red crab'], ['a blue bus', 'bounce the ball', 'bring a book']],
-  m: [['mad monkey', 'warm milk', 'big drum'], ['more warm milk', 'my mum hums', 'a funny monkey']],
-  n: [['nice nest', 'sunny day', 'ten buns'], ['a nice nap', 'nine new notes', 'none for Nan']],
-  t: [['tall tree', 'tiny turtle', 'hot tea'], ['take two turns', 'a tiny tiger', 'tap the table']],
-  d: [['big dog', 'dark door', 'red bed'], ['Dad did it', 'a dirty duck', 'draw a dinosaur']],
-  k: [['kind king', 'cold cake', 'black cat'], ['kick the can', 'a cute kitten', 'cook some cake']],
-  g: [['green grass', 'good girl', 'big bag'], ['get the goat', 'give a gift', 'go get gold']],
-  f: [['fat fish', 'funny fox', 'soft leaf'], ['a fun farm', 'find four fish', 'feed the fox']],
-  v: [['five vans', 'brave vet', 'old volcano'], ['a violet vest', 'visit the vet', 'give me five']],
-  s: [['sunny sky', 'sweet soup', 'big bus'], ['see the sun', 'sit on sand', 'a silly snake']],
-  z: [['busy bees', 'zippy zebra', 'lazy daisy'], ['zoom to the zoo', 'zip the zipper', 'a dizzy zebra']],
-  r: [['red rabbit', 'big rocket', 'rainy road'], ['run to the river', 'a round rainbow', 'row the boat']],
-  l: [['little lion', 'yellow lemon', 'cold hill'], ['look at the lamp', 'a lazy lizard', 'lots of leaves']],
-  sh: [['big ship', 'shiny shoe', 'fresh fish'], ['a shy sheep', 'wash the dishes', 'shut the shop']],
-  ch: [['chubby chick', 'cheesy chips', 'beach chair'], ['chop the cheese', 'a cheeky chimp', 'catch a chick']],
-  th: [['three thumbs', 'thin thread', 'bath time'], ['three thin things', 'think of nothing', 'brush both teeth']],
-  h: [['happy hippo', 'big house', 'hairy horse'], ['hug the hamster', 'a happy hen', 'help me hop']],
-  w: [['wet wolf', 'warm water', 'wise owl'], ['we wave hello', 'a wobbly window', 'walk with me']],
-  y: [['yellow yo-yo', 'yummy yogurt', 'young yak'], ['a yellow yacht', 'yes you can', 'you yawn loudly']],
-  ng: [['long song', 'big ring', 'strong king'], ['sing a song', 'a long swing', 'bring the ring']],
-  j: [['jolly jelly', 'juicy jam', 'big jump'], ['jump in July', 'a jar of jam', 'judge the jug']],
-  st: [['big star', 'hot toast', 'stop sign'], ['stand on a stone', 'stop at the post', 'a star at last']],
-  zh: [['beige garage', 'pleasure treasure', 'long measure'], ['watch the television', 'measure the treasure', 'a usual decision']],
-  dh: [['this and that', 'my mother', 'my brother'], ['they were together', 'these and those', 'the weather today']],
+// [easy: two words, medium: three words, hard: four or five words]. New phrases go at the end so saved progress ids stay put.
+const PHRASES: Record<string, [string[], string[], string[]]> = {
+  p: [['pink pig', 'happy puppy', 'big cup'], ['a purple pen', 'pat the puppy', 'pick up the pear'], ['puppies play in the park', 'pack a picnic for Pip', 'pour the pink paint']],
+  b: [['big ball', 'baby bear', 'red crab'], ['a blue bus', 'bounce the ball', 'bring a book'], ['bring the big blue ball', 'a baby bear in bed', 'Bob bakes brown bread']],
+  m: [['mad monkey', 'warm milk', 'big drum'], ['more warm milk', 'my mum hums', 'a funny monkey'], ['my mum makes muffins', 'more milk for the monkey', 'a mouse on the moon']],
+  n: [['nice nest', 'sunny day', 'ten buns'], ['a nice nap', 'nine new notes', 'none for Nan'], ['nine nuts in a nest', 'Nan has a new necklace', 'no noisy naps at noon']],
+  t: [['tall tree', 'tiny turtle', 'hot tea'], ['take two turns', 'a tiny tiger', 'tap the table'], ['ten toys on the table', 'Tom takes the train', 'a turtle eats a tomato']],
+  d: [['big dog', 'dark door', 'red bed'], ['Dad did it', 'a dirty duck', 'draw a dinosaur'], ['the dog digs in the dirt', 'Dad draws a dragon', 'a duck dives down deep']],
+  k: [['kind king', 'cold cake', 'black cat'], ['kick the can', 'a cute kitten', 'cook some cake'], ['the cat can catch a kite', 'cook a cake in the kitchen', 'Kim kicks the coconut']],
+  g: [['green grass', 'good girl', 'big bag'], ['get the goat', 'give a gift', 'go get gold'], ['the goat gets green grapes', 'go and get the gift', 'a giggling girl in the garden']],
+  f: [['fat fish', 'funny fox', 'soft leaf'], ['a fun farm', 'find four fish', 'feed the fox'], ['four fat frogs in the fog', 'find the fluffy feather', 'a fox and a fairy']],
+  v: [['five vans', 'brave vet', 'old volcano'], ['a violet vest', 'visit the vet', 'give me five'], ['seven vans in a valley', 'Vicky loves her violin', 'a very brave vet']],
+  s: [['sunny sky', 'sweet soup', 'big bus'], ['see the sun', 'sit on sand', 'a silly snake'], ['six snakes in the sun', 'sit on the soft sofa', 'Sam sees a seal swim']],
+  z: [['busy bees', 'zippy zebra', 'lazy daisy'], ['zoom to the zoo', 'zip the zipper', 'a dizzy zebra'], ['the zebra is at the zoo', 'the buzzing bees are busy', 'Zoe has a fuzzy puzzle']],
+  r: [['red rabbit', 'big rocket', 'rainy road'], ['run to the river', 'a round rainbow', 'row the boat'], ['a red rocket races round', 'run around the rainbow', 'Rosie rides a rabbit']],
+  l: [['little lion', 'yellow lemon', 'cold hill'], ['look at the lamp', 'a lazy lizard', 'lots of leaves'], ['a lion licks a lollipop', 'look at the little lamb', 'Lily likes yellow lemons']],
+  sh: [['big ship', 'shiny shoe', 'fresh fish'], ['a shy sheep', 'wash the dishes', 'shut the shop'], ['she shows me a shell', 'the ship sails to shore', 'push the shopping trolley']],
+  ch: [['chubby chick', 'cheesy chips', 'beach chair'], ['chop the cheese', 'a cheeky chimp', 'catch a chick'], ['cheese and chips for lunch', 'a cheeky chimp on a bench', 'choose a chocolate chip']],
+  th: [['three thumbs', 'thin thread', 'bath time'], ['three thin things', 'think of nothing', 'brush both teeth'], ['think of three things', 'a thick bath sponge', 'thunder on a Thursday']],
+  h: [['happy hippo', 'big house', 'hairy horse'], ['hug the hamster', 'a happy hen', 'help me hop'], ['help the hen hop home', 'a horse in a hat', 'Harry has a happy hippo']],
+  w: [['wet wolf', 'warm water', 'wise owl'], ['we wave hello', 'a wobbly window', 'walk with me'], ['we walk in the woods', 'wash the window with water', 'a wet wolf wiggles']],
+  y: [['yellow yo-yo', 'yummy yogurt', 'young yak'], ['a yellow yacht', 'yes you can', 'you yawn loudly'], ['yes you can play', 'a yellow yo-yo in the yard', 'yummy yogurt for you']],
+  ng: [['long song', 'big ring', 'strong king'], ['sing a song', 'a long swing', 'bring the ring'], ['a long song for the king', 'swing and sing along', 'the king is singing']],
+  j: [['jolly jelly', 'juicy jam', 'big jump'], ['jump in July', 'a jar of jam', 'judge the jug'], ['jam and juice for June', 'a jolly giant in a jacket', 'jump into the jungle']],
+  st: [['big star', 'hot toast', 'stop sign'], ['stand on a stone', 'stop at the post', 'a star at last'], ['stop and stand still', 'a star on the post', 'the first stop is the forest']],
+  zh: [['beige garage', 'pleasure treasure', 'long measure'], ['watch the television', 'measure the treasure', 'a usual decision'], ['a treasure in the garage', 'we measure the television', 'it is usually a pleasure']],
+  dh: [['this and that', 'my mother', 'my brother'], ['they were together', 'these and those', 'the weather today'], ['this is my brother', 'mother and father together', 'those feathers are there']],
 };
 
 const STORIES: Record<string, string> = {
@@ -117,7 +117,7 @@ function build(soundId: string, level: Level): Word[] {
       ];
     }
     case 'phrase': {
-      const phrases = PHRASES[soundId] ? [...PHRASES[soundId][0], ...PHRASES[soundId][1]] : [`practise ${soundId}`, `fun ${soundId} sound`];
+      const phrases = PHRASES[soundId] ? [...PHRASES[soundId][0], ...PHRASES[soundId][1], ...PHRASES[soundId][2]] : [`practise ${soundId}`, `fun ${soundId} sound`];
       return phrases.map((p, i) => item('phrase', soundId, String(i), p, 'Say the whole phrase.', PHRASE_PIC[p]));
     }
     case 'sentence':
@@ -152,7 +152,8 @@ export function itemsFor(soundId: string, level: Level, band: Band, custom: Word
     const pick = band === '3-4' ? all.filter((w) => w.id.includes(':i-')) : band === '5-6' ? all.filter((w) => !w.id.includes(':m-')) : all;
     return pick.length ? pick : all;
   }
-  if (level === 'phrase') return band === '3-4' ? all.slice(0, 3) : band === '5-6' ? all : [...all.slice(3), ...all.slice(0, 3)];
+  // 3-4: easy. 5-6: easy, then medium. 7-8: medium and hard, then easy as a warm-down.
+  if (level === 'phrase') return band === '3-4' ? all.slice(0, 3) : band === '5-6' ? all.slice(0, 6) : [...all.slice(3), ...all.slice(0, 3)];
   if (level === 'sentence') {
     const tier = (w: Word) => (w as any).tier as number;
     return band === '3-4' ? all.filter((w) => tier(w) === 1) : band === '5-6' ? all.filter((w) => tier(w) === 2) : all.filter((w) => tier(w) >= 2).reverse();

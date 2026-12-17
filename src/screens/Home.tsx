@@ -1,14 +1,12 @@
 import React from 'react';
-import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
-import { Button, Card, Muted, Pill, Ring, Row, Screen, T } from '../ui';
+import { Pressable, useWindowDimensions, View } from 'react-native';
+import { Button, Muted, Pill, Ring, Row, Screen, T } from '../ui';
 import { colors, soft } from '../theme';
-import { GROUPS, SOUNDS } from '../data/sounds';
+import { GROUPS } from '../data/sounds';
 import { useStore } from '../store';
 import { useNav } from '../nav';
 import { tr } from '../i18n';
 import { Pic } from '../art/Pic';
-import { WordPic } from '../art/WordPic';
-import { playUri } from '../audio';
 import { MascotBubble } from '../art/Mascot';
 import { AngelTalkBanner, FloatingInfo, HopeBridgeBanner, InfoLabel, POPUP_MS } from '../components';
 import { BANDS, bandFor } from '../data/curriculum';
@@ -65,7 +63,6 @@ export default function Home() {
   const lastSound = last ? soundById(last.soundId, s.customSounds) : undefined;
   const lastNext = lastSound ? ladder(profile.attempts, lastSound.id, bandFor(profile.age)).find((x) => x.state === 'next') : undefined;
   const goalDone = Math.round(derived.goalProgress * profile.dailyGoal);
-  const customWords = s.custom.filter((c) => c.profileId === profile.id);
 
   return (
     <View style={{ flex: 1 }}>
@@ -87,58 +84,6 @@ export default function Home() {
         <Button label="📅 Daily" onPress={() => go('DailyChallenge')} color="pink" style={{ flex: 1 }} />
         <Button label="🎮 Play" onPress={() => switchTab('Play')} color="teal" style={{ flex: 1 }} />
       </Row>
-
-      {/* Custom Words Section on Main Page */}
-      <View style={{ gap: 8, marginTop: 4 }}>
-        <Row style={{ alignItems: 'center', justifyContent: 'space-between' }}>
-          <T k="heading">My Words ⭐</T>
-          <Pressable accessibilityRole="button" accessibilityLabel="Add custom words" onPress={() => go('CustomWords')} style={{ paddingVertical: 4, paddingHorizontal: 8 }}>
-            <T k="caption" color={colors.teal} style={{ fontFamily: 'Nunito_700Bold' }}>{customWords.length > 0 ? '+ Add More' : '+ Add Word'}</T>
-          </Pressable>
-        </Row>
-        {customWords.length > 0 ? (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingVertical: 4 }}>
-            {customWords.map((c) => (
-              <Card
-                key={c.id}
-                accent="teal"
-                style={{ width: 145, minHeight: 140, padding: 12, alignItems: 'center', justifyContent: 'space-between', gap: 6 }}
-                onPress={() => (s.micChecked ? go('Record', { wordId: c.id, mode: 'custom:home' }) : go('MicCheck'))}
-              >
-                <WordPic w={c} size={56} />
-                <T k="bodyBold" numberOfLines={1} style={{ textAlign: 'center' }}>{c.word}</T>
-                <Row style={{ alignItems: 'center', gap: 6 }}>
-                  <Pill label={`/${c.soundId}/`} color="teal" />
-                  {c.voiceUri && (
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityLabel={`Play voice for ${c.word}`}
-                      onPress={(e: any) => {
-                        e?.stopPropagation?.();
-                        playUri(c.voiceUri!);
-                      }}
-                      style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border }}
-                    >
-                      <T style={{ fontSize: 13 }}>🔊</T>
-                    </Pressable>
-                  )}
-                </Row>
-              </Card>
-            ))}
-          </ScrollView>
-        ) : (
-          <Card accent="teal" onPress={() => go('CustomWords')}>
-            <Row style={{ alignItems: 'center', gap: 12 }}>
-              <T style={{ fontSize: 32 }}>📷</T>
-              <View style={{ flex: 1, gap: 2 }}>
-                <T k="bodyBold" color={colors.teal}>Add Family Words & Photos</T>
-                <Muted k="caption">Add pets, family names, or favorite toys with your own photo and voice!</Muted>
-              </View>
-              <T k="title" color={colors.teal}>›</T>
-            </Row>
-          </Card>
-        )}
-      </View>
 
       {/* Target Focus Sounds Section */}
       {profile.targetSounds.length > 0 && (
