@@ -5,7 +5,7 @@ import { useSpeak } from '../audio';
 import { useNav } from '../nav';
 import { Pic } from '../art/Pic';
 import { TalkMark } from '../art/TalkMark';
-import { FloatingInfo } from '../components';
+import { FloatingInfo, useParentGate } from '../components';
 import { ANGEL_TALK } from '../data/promo';
 import { useStore } from '../store';
 import { colors, layout, soft } from '../theme';
@@ -35,7 +35,10 @@ export default function Talk() {
     setSpoken(n);
     if (n === 3 && !nudgeShown) { nudgeShown = true; setNudge(true); }
   };
-  const early = () => { Linking.openURL(`mailto:${ANGEL_TALK.email}?subject=${encodeURIComponent('Angel Talk early access')}`).catch(() => {}); };
+  const { ask, gate } = useParentGate();
+  // Links out of the app go through the grown-up check first.
+  const open = (url: string) => ask(() => { Linking.openURL(url).catch(() => {}); });
+  const early = () => open(`mailto:${ANGEL_TALK.email}?subject=${encodeURIComponent('Angel Talk early access')}`);
 
   const accent = BOARDS.find((b) => b.name === board)!.accent;
   return (
@@ -194,7 +197,7 @@ export default function Talk() {
           <T color={colors.ink} style={{ fontSize: 15, lineHeight: 22, opacity: 0.9 }}>
             The full Angel Talk has thousands of symbols, your own photos, voices in English and Arabic, and calm tools for every day. Works offline, with no ads.
           </T>
-          <Button label={ANGEL_TALK.inStores ? '⬇️ Get Angel Talk' : '✉️ Request early access'} color="sunny" onPress={() => (ANGEL_TALK.inStores ? Linking.openURL(ANGEL_TALK.url).catch(() => {}) : early())} />
+          <Button label={ANGEL_TALK.inStores ? '⬇️ Get Angel Talk' : '✉️ Request early access'} color="sunny" onPress={() => (ANGEL_TALK.inStores ? open(ANGEL_TALK.url) : early())} />
           <Button label="See what is inside ›" outline color="violet" onPress={() => go('AngelTalk')} />
         </View>
         <Muted k="caption" style={{ textAlign: 'center' }}>Angel Talk supports communication. It is not a medical device or a diagnosis.</Muted>
@@ -206,6 +209,7 @@ export default function Talk() {
           <Button small label="See what is inside ›" onPress={() => { setNudge(false); go('AngelTalk'); }} />
         </FloatingInfo>
       )}
+      {gate}
     </View>
   );
 }

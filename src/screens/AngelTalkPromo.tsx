@@ -4,12 +4,15 @@ import { Button, Card, Muted, Pill, Row, Screen, T } from '../ui';
 import { TalkMark } from '../art/TalkMark';
 import { Pic } from '../art/Pic';
 import { ANGEL_TALK } from '../data/promo';
+import { useParentGate } from '../components';
 import { useNav } from '../nav';
 import { colors, soft } from '../theme';
 
 export function AngelTalkPromo() {
   const { go } = useNav();
-  const open = (url: string) => { Linking.openURL(url).catch(() => {}); };
+  const { ask, gate } = useParentGate();
+  // Every link out of the app goes through the grown-up check first.
+  const open = (url: string) => ask(() => { Linking.openURL(url).catch(() => {}); });
   const early = () => open(`mailto:${ANGEL_TALK.email}?subject=${encodeURIComponent('Angel Talk early access')}`);
   return (
     <Screen title="Angel Talk" onBack>
@@ -117,6 +120,7 @@ export function AngelTalkPromo() {
       </Card>
 
       <Muted k="caption" style={{ textAlign: 'center' }}>The buttons open your browser or mail app. Nothing from this app is sent. Angel Talk supports communication and is not a medical device or a diagnosis.</Muted>
+      {gate}
     </Screen>
   );
 }

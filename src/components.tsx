@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Animated, Easing, Pressable, StyleProp, TextInput, View, ViewStyle } from 'react-native';
+import { Animated, Easing, Modal, Pressable, StyleProp, TextInput, View, ViewStyle } from 'react-native';
+import { checkAnswer, newChallenge } from './lib/parentGate';
 import { colors, soft } from './theme';
 import { Button, Card, Muted, Pill, Row, T } from './ui';
 import { openMicSettings, useMeterRecorder } from './audio';
@@ -212,8 +213,62 @@ export function InfoLabel({ children, color = colors.violet }: { children: strin
  * render `{gate}` once, and call `ask(() => Linking.openURL(url))`.
  */
 export function useParentGate() {
+  const [pending, setPending] = useState<null | (() => void)>(null);
+  const [challenge, setChallenge] = useState(() => newChallenge());
+  const [typed, setTyped] = useState('');
+  const [wrong, setWrong] = useState(false);
+
   const ask = React.useCallback((action: () => void) => {
-    action();
+    setChallenge(newChallenge());
+    setTyped('');
+    setWrong(false);
+    setPending(() => action);
   }, []);
-  return { ask, gate: null };
+  const close = () => setPending(null);
+  const submit = () => {
+    if (!pending) return;
+    if (checkAnswer(challenge.n, typed)) {
+      const go = pending;
+      setPending(null);
+      go();
+    } else {
+      // A new number each miss, so a child cannot get through by trying every answer.
+      setWrong(true);
+      setTyped('');
+      setChallenge(newChallenge());
+    }
+  };
+
+  const gate = (
+    <Modal visible={!!pending} transparent animationType="fade" onRequestClose={close}>
+      <View style={{ flex: 1, backgroundColor: 'rgba(45,42,74,0.55)', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
+        <View accessibilityViewIsModal style={{ width: '100%', maxWidth: 400, backgroundColor: colors.white, borderRadius: 28, padding: 22, gap: 12 }}>
+          <T k="heading">👋 Ask a grown-up</T>
+          <Muted>This leaves the app. Grown-ups: type this number using digits.</Muted>
+          <View style={{ backgroundColor: soft.violet, borderRadius: 18, paddingVertical: 14, alignItems: 'center' }}>
+            <T k="title" color={colors.violet} accessibilityLabel={`Type the number ${challenge.words}`}>{challenge.words}</T>
+          </View>
+          <TextInput
+            value={typed}
+            onChangeText={(t) => { setTyped(t.replace(/[^0-9]/g, '').slice(0, 2)); setWrong(false); }}
+            onSubmitEditing={submit}
+            keyboardType="number-pad"
+            inputMode="numeric"
+            maxLength={2}
+            autoFocus
+            placeholder="00"
+            placeholderTextColor={colors.muted}
+            accessibilityLabel="Number in digits"
+            style={{ borderWidth: 2, borderColor: wrong ? colors.coral : colors.border, borderRadius: 16, minHeight: 56, fontSize: 26, textAlign: 'center', color: colors.ink, fontFamily: 'Nunito_800ExtraBold' }}
+          />
+          {wrong && <T k="caption" color={colors.coral}>That was not it. Here is a new number.</T>}
+          <Row style={{ gap: 10 }}>
+            <Button label="Cancel" outline onPress={close} style={{ flex: 1 }} />
+            <Button label="Continue" onPress={submit} disabled={typed.length < 2} style={{ flex: 1 }} />
+          </Row>
+        </View>
+      </View>
+    </Modal>
+  );
+  return { ask, gate };
 }

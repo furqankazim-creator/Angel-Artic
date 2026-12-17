@@ -452,3 +452,12 @@ test('content: no medial /t/ words where the t softens in everyday speech', () =
   const soft = ['water', 'butter', 'kitten', 'letter', 'spaghetti', 'hotdog', 'button', 'bottle', 'little', 'kitty'];
   for (const w of WORDS.filter((x) => x.soundId === 't' && x.position === 'medial')) assert.ok(!soft.includes(w.word), w.word);
 });
+import { readFileSync, readdirSync } from 'node:fs';
+test('links out of the app always go through the grown-up check', () => {
+  const files = readdirSync('src', { recursive: true }).map(String).filter((f) => /\.tsx?$/.test(f)).map((f) => `src/${f}`);
+  for (const f of files) {
+    const src = readFileSync(f, 'utf8');
+    const opens = src.split('\n').filter((l) => /Linking\.openURL\(/.test(l) && !/^\s*(\*|\/\/)/.test(l));
+    for (const l of opens) assert.ok(/ask\(\(\) =>/.test(l), `${f}: link opened without the grown-up check: ${l.trim()}`);
+  }
+});

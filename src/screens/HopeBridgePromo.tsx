@@ -2,12 +2,15 @@ import React from 'react';
 import { Linking, View } from 'react-native';
 import { Button, IconLabel, Row, Screen, T } from '../ui';
 import { HOPE_BRIDGE } from '../data/hopeBridge';
+import { useParentGate } from '../components';
 import { colors, soft } from '../theme';
 
 const BADGES = ['🛡️ Private & Offline', '🩺 SLP Guided', '🚫 No Ads or Tracking', '🌍 English & Arabic'];
 
 export function HopeBridgePromo() {
-  const openUrl = (url: string) => { Linking.openURL(url).catch(() => {}); };
+  const { ask, gate } = useParentGate();
+  // Every link out of the app goes through the grown-up check first.
+  const openUrl = (url: string) => ask(() => { Linking.openURL(url).catch(() => {}); });
   const contact = () => openUrl(`mailto:${HOPE_BRIDGE.email}?subject=${encodeURIComponent('Hope Bridge Digital Inquiry')}`);
 
   return (
@@ -83,6 +86,7 @@ export function HopeBridgePromo() {
         />
       </View>
 
+      {gate}
     </Screen>
   );
 }
