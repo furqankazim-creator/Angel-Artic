@@ -461,3 +461,9 @@ test('links out of the app always go through the grown-up check', () => {
     for (const l of opens) assert.ok(/ask\(\(\) =>/.test(l), `${f}: link opened without the grown-up check: ${l.trim()}`);
   }
 });
+test('the published privacy page matches store/privacy-policy.html', () => {
+  // public/privacy.html is what Vercel serves at /privacy. Refresh it after editing the policy:
+  // node -e "const f=require('fs');f.writeFileSync('public/privacy.html',f.readFileSync('store/privacy-policy.html','utf8').replace(', [POSTAL ADDRESS]',''))"
+  const want = readFileSync('store/privacy-policy.html', 'utf8').replace(', [POSTAL ADDRESS]', '');
+  assert.equal(readFileSync('public/privacy.html', 'utf8'), want, 'public/privacy.html is out of date');
+});
