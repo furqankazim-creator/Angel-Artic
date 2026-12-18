@@ -10,20 +10,21 @@ import { getDailyChallenge } from '../lib/daily';
 export default function DailyChallenge() {
   const { s, profile, allWords, patchProfile } = useStore();
   const { go } = useNav();
-  if (!profile) return null;
-
-  const challengeItems = getDailyChallenge(profile, allWords);
-  const doneIds = profile.attempts
+  const challengeItems = profile ? getDailyChallenge(profile, allWords) : [];
+  const doneIds = (profile?.attempts ?? [])
     .filter((a) => a.day === dayKey() && a.mode === 'daily' && a.status === 'scored')
     .map((a) => a.wordId);
 
-  const allDone = challengeItems.every((item) => doneIds.includes(item.word.id));
+  const allDone = challengeItems.length > 0 && challengeItems.every((item) => doneIds.includes(item.word.id));
 
+  // Runs on every render path (before the early return), so React always sees the same hooks.
   useEffect(() => {
-    if (allDone && profile.challengeDay !== dayKey()) {
+    if (profile && allDone && profile.challengeDay !== dayKey()) {
       patchProfile({ challengeDay: dayKey(), bonusXp: profile.bonusXp + 25 });
     }
-  }, [allDone]);
+  }, [allDone]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (!profile) return null;
 
   return (
     <Screen title="Daily Challenge" onBack>
