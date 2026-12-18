@@ -175,7 +175,7 @@ function Header() {
           accessibilityLabel="Angel Artic logo, open profile"
           style={{ flexDirection: 'row', alignItems: 'center', gap: 11, flex: 1 }}
         >
-          <AngelArticLogo size={46} borderRadius={14} />
+          <AngelArticLogo size={narrow ? 62 : 72} />
           <View style={{ justifyContent: 'center', flexShrink: 1 }}>
             <T
               k="heading"

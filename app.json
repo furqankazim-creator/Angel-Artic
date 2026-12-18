@@ -59,7 +59,7 @@
         {
           "image": "./assets/splash-icon.png",
           "backgroundColor": "#FFF9F0",
-          "imageWidth": 300
+          "imageWidth": 330
         }
       ],
       "expo-asset",

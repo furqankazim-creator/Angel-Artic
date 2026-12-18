@@ -76,7 +76,7 @@ const BG = '#FFF9F0'; // the app's background colour: app icon, splash and Andro
 
     // Android themed icon: the symbol in one colour (white; the phone tints it).
     const mono = (() => {
-      const c = place('mark', 1024, 1024, 500, 500), x = c.getContext('2d'), q = x.getImageData(0, 0, 1024, 1024);
+      const c = place('mark', 1024, 1024, 590, 590), x = c.getContext('2d'), q = x.getImageData(0, 0, 1024, 1024);
       for (let i = 0; i < q.data.length; i += 4) {
         // The cream inside of the bubble becomes a hole, so the sound bars still read in one colour.
         const light = Math.min(q.data[i], q.data[i + 1], q.data[i + 2]);
@@ -98,11 +98,11 @@ const BG = '#FFF9F0'; // the app's background colour: app icon, splash and Andro
       'assets/brand/logo-mark-256.png': png(place('mark', 256, 256, 252, 252)),
       'assets/favicon.png': png(place('mark', 96, 96, 94, 94)),
       // Square app and store icons: the symbol on the app's cream (stores need a filled square)
-      'assets/icon.png': png(place('mark', 1024, 1024, 820, 820, BG)),
-      'assets/app-store-icon-1024.png': png(place('mark', 1024, 1024, 820, 820, BG)),
-      'assets/google-play-icon-512.png': png(place('mark', 512, 512, 410, 410, BG)),
+      'assets/icon.png': png(place('mark', 1024, 1024, 900, 900, BG)),
+      'assets/app-store-icon-1024.png': png(place('mark', 1024, 1024, 900, 900, BG)),
+      'assets/google-play-icon-512.png': png(place('mark', 512, 512, 450, 450, BG)),
       // Android adaptive icon: the symbol inside the safe zone, so no phone's mask clips it
-      'assets/android-icon-foreground.png': png(place('mark', 1024, 1024, 500, 500)),
+      'assets/android-icon-foreground.png': png(place('mark', 1024, 1024, 590, 590)),
       'assets/android-icon-background.png': png(solidBg),
       'assets/android-icon-monochrome.png': png(mono),
       _info: JSON.stringify({ W, H, box, gap }),
