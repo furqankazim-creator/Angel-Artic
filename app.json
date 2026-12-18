@@ -24,10 +24,15 @@
       },
       "predictiveBackGestureEnabled": false,
       "permissions": [
-        "RECORD_AUDIO"
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS"
       ],
       "package": "com.angelartic.app",
-      "versionCode": 1
+      "versionCode": 1,
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -36,7 +41,9 @@
       [
         "expo-audio",
         {
-          "microphonePermission": "Angel Artic listens to your child say practice words. Recordings stay on this device."
+          "microphonePermission": "Angel Artic listens to your child say practice words. Recordings stay on this device.",
+          "enableBackgroundPlayback": false,
+          "enableBackgroundRecording": false
         }
       ],
       "expo-sharing",
@@ -59,6 +66,12 @@
       "expo-status-bar"
     ],
     "backgroundColor": "#FFF9F0",
-    "description": "Gentle speech sound practice for kids. Recordings stay on the device."
+    "description": "Gentle speech sound practice for kids. Recordings stay on the device.",
+    "extra": {
+      "eas": {
+        "projectId": "1c37c6ba-b8cd-4077-a694-7d1634e9ed36"
+      }
+    },
+    "owner": "angelartic"
   }
 }
