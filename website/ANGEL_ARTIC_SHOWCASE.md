@@ -89,4 +89,4 @@ The **Parents** tab is behind a PIN, so children never see it.
 
 ---
 
-**Published by Hope Bridge Digital** · [hopebirdgedigital.site](https://hopebirdgedigital.site/) · [hello@hopebridgedigital.com](mailto:hello@hopebridgedigital.com)
+**Published by Hope Bridge Digital** · [hopebridgedigital.com](https://hopebridgedigital.com/) · [hello@hopebridgedigital.com](mailto:hello@hopebridgedigital.com)

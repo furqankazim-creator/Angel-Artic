@@ -73,7 +73,7 @@ export function HopeBridgePromo() {
           Hope Bridge Digital creates compassionate, evidence-based assistive technology. Visit our live portal to discover new releases, clinical updates, and partnership opportunities.
         </T>
         <Button
-          label="🌐 Open hopebirdgedigital.site"
+          label="🌐 Open hopebridgedigital.com"
           color="coral"
           onPress={() => openUrl(HOPE_BRIDGE.portalUrl)}
           style={{ alignSelf: 'stretch' }}

@@ -1,6 +1,6 @@
 # 🌟 Hope Bridge Digital — Complete Apps Portfolio & Live Showcase
 
-> **Official Live Website:** [https://hopebirdgedigital.site/](https://hopebirdgedigital.site/)  
+> **Official Live Website:** [https://hopebridgedigital.com/](https://hopebridgedigital.com/)  
 > **Contact Email:** [hello@hopebridgedigital.com](mailto:hello@hopebridgedigital.com)  
 > **Mission:** Developing calm, evidence-based, and family-first digital tools that empower autistic children and children with speech, language, and attention needs at home, school, and in therapy.
 
@@ -12,9 +12,9 @@ Scan the QR code below using your iPhone or Android camera to immediately open t
 
 <div align="center">
 
-[![Scan to Open hopebirdgedigital.site](https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=10&data=https%3A%2F%2Fhopebirdgedigital.site%2F)](https://hopebirdgedigital.site/)
+[![Scan to Open hopebridgedigital.com](https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=10&data=https%3A%2F%2Fhopebridgedigital.com%2F)](https://hopebridgedigital.com/)
 
-### **[👉 Tap or Click Here to Open https://hopebirdgedigital.site/](https://hopebirdgedigital.site/)**
+### **[👉 Tap or Click Here to Open https://hopebridgedigital.com/](https://hopebridgedigital.com/)**
 *(Works directly in any mobile browser or QR scanner)*
 
 </div>
@@ -36,9 +36,9 @@ Every app below is developed by **Hope Bridge Digital** to support speech develo
 
 <div align="center">
 
-[![Scan to open Angel Artic on Website](https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=10&data=https%3A%2F%2Fhopebirdgedigital.site%2F)](https://hopebirdgedigital.site/)
+[![Scan to open Angel Artic on Website](https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=10&data=https%3A%2F%2Fhopebridgedigital.com%2F)](https://hopebridgedigital.com/)
 
-**[📲 Scan or Tap to View Angel Artic on Live Site: https://hopebirdgedigital.site/](https://hopebirdgedigital.site/)**
+**[📲 Scan or Tap to View Angel Artic on Live Site: https://hopebridgedigital.com/](https://hopebridgedigital.com/)**
 
 </div>
 
@@ -63,9 +63,9 @@ Angel Artic helps children master speech sound production through a structured, 
 
 <div align="center">
 
-[![Scan to open Angel Talk on Website](https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=10&data=https%3A%2F%2Fhopebirdgedigital.site%2Fapps%2Fangel-talk)](https://hopebirdgedigital.site/apps/angel-talk)
+[![Scan to open Angel Talk on Website](https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=10&data=https%3A%2F%2Fhopebridgedigital.com%2Fapps%2Fangel-talk)](https://hopebridgedigital.com/apps/angel-talk)
 
-**[📲 Scan or Tap to View Angel Talk on Live Site: https://hopebirdgedigital.site/apps/angel-talk](https://hopebirdgedigital.site/apps/angel-talk)**
+**[📲 Scan or Tap to View Angel Talk on Live Site: https://hopebridgedigital.com/apps/angel-talk](https://hopebridgedigital.com/apps/angel-talk)**
 
 </div>
 
@@ -89,9 +89,9 @@ Angel Talk transforms picture taps into fluent, spoken speech. Children tap symb
 
 <div align="center">
 
-[![Scan to open BloomLearn on Website](https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=10&data=https%3A%2F%2Fhopebirdgedigital.site%2F)](https://hopebirdgedigital.site/)
+[![Scan to open BloomLearn on Website](https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=10&data=https%3A%2F%2Fhopebridgedigital.com%2F)](https://hopebridgedigital.com/)
 
-**[📲 Scan or Tap to View BloomLearn on Live Site: https://hopebirdgedigital.site/](https://hopebirdgedigital.site/)**
+**[📲 Scan or Tap to View BloomLearn on Live Site: https://hopebridgedigital.com/](https://hopebridgedigital.com/)**
 
 </div>
 
@@ -127,9 +127,9 @@ BloomLearn is an interactive AI-powered learning platform that transforms words,
 
 <div align="center">
 
-[![Scan to open Bloom Focus on Website](https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=10&data=https%3A%2F%2Fhopebirdgedigital.site%2F)](https://hopebirdgedigital.site/)
+[![Scan to open Bloom Focus on Website](https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=10&data=https%3A%2F%2Fhopebridgedigital.com%2F)](https://hopebridgedigital.com/)
 
-**[📲 Scan or Tap to View Bloom Focus on Live Site: https://hopebirdgedigital.site/](https://hopebirdgedigital.site/)**
+**[📲 Scan or Tap to View Bloom Focus on Live Site: https://hopebridgedigital.com/](https://hopebridgedigital.com/)**
 
 </div>
 
@@ -153,9 +153,9 @@ Bloom Focus provides adaptive, therapist-guided focus activities played in short
 
 <div align="center">
 
-[![Scan to open Nexia Bridge on Website](https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=10&data=https%3A%2F%2Fhopebirdgedigital.site%2F)](https://hopebirdgedigital.site/)
+[![Scan to open Nexia Bridge on Website](https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=10&data=https%3A%2F%2Fhopebridgedigital.com%2F)](https://hopebridgedigital.com/)
 
-**[📲 Scan or Tap to View Nexia Bridge on Live Site: https://hopebirdgedigital.site/](https://hopebirdgedigital.site/)**
+**[📲 Scan or Tap to View Nexia Bridge on Live Site: https://hopebridgedigital.com/](https://hopebridgedigital.com/)**
 
 </div>
 
@@ -179,7 +179,7 @@ Nexia Bridge breaks down silos between home, clinic, and classroom. It unites th
 | **Primary User** | Child + Parent / SLP | Non-verbal Child | Child + Educator | Child with Attention Needs | Parents, SLPs, OTs, Teachers |
 | **Interaction** | Vocal speech into mic | Tapping picture tiles | Spoken/typed sentence input | Calming adaptive focus play | Collaborative portal & logs |
 | **Languages** | English practice | English & Arabic | English & Arabic | Universal / Non-verbal | English & Arabic UI |
-| **Platform Link** | [Open Site](https://hopebirdgedigital.site/) | [Open AAC](https://hopebirdgedigital.site/apps/angel-talk) | [Open Site](https://hopebirdgedigital.site/) | [Open Site](https://hopebirdgedigital.site/) | [Open Site](https://hopebirdgedigital.site/) |
+| **Platform Link** | [Open Site](https://hopebridgedigital.com/) | [Open AAC](https://hopebridgedigital.com/apps/angel-talk) | [Open Site](https://hopebridgedigital.com/) | [Open Site](https://hopebridgedigital.com/) | [Open Site](https://hopebridgedigital.com/) |
 
 ---
 
@@ -196,6 +196,6 @@ All software produced by **Hope Bridge Digital** complies with the highest inter
 
 ## 📬 Contact & Publisher Information
 
-* **Live Portal:** [https://hopebirdgedigital.site/](https://hopebirdgedigital.site/)
+* **Live Portal:** [https://hopebridgedigital.com/](https://hopebridgedigital.com/)
 * **Support & Partnerships:** [hello@hopebridgedigital.com](mailto:hello@hopebridgedigital.com)
 * **Publisher:** Hope Bridge Digital

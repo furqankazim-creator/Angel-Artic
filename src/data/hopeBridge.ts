@@ -18,7 +18,7 @@ export interface HopeBridgeApp {
 
 export const HOPE_BRIDGE = {
   name: 'Hope Bridge Digital',
-  portalUrl: 'https://hopebirdgedigital.site/',
+  portalUrl: 'https://hopebridgedigital.com/',
   email: 'hello@hopebridgedigital.com',
   tagline: 'Calm, Family-First Apps for Autism, Speech & Attention Needs',
   mission: 'Developing calm, evidence-based, and family-first digital tools that empower autistic children and children with speech, language, and attention needs at home, school, and in therapy.',
@@ -64,7 +64,7 @@ export const HOPE_BRIDGE = {
         '100% offline, on-device progress tracking',
       ],
       audience: 'Children with speech sound delays, articulation challenges, or apraxia.',
-      url: 'https://hopebirdgedigital.site/',
+      url: 'https://hopebridgedigital.com/',
     },
     {
       id: 'angel-talk',
@@ -84,7 +84,7 @@ export const HOPE_BRIDGE = {
       ],
       audience: 'Non-verbal and minimally verbal children, autism (ASD), Down syndrome.',
       route: 'AngelTalk',
-      url: 'https://hopebirdgedigital.site/apps/angel-talk',
+      url: 'https://hopebridgedigital.com/apps/angel-talk',
     },
     {
       id: 'bloom-learn',
@@ -114,7 +114,7 @@ export const HOPE_BRIDGE = {
         { step: 6, title: 'Track Progress', desc: 'Monitor completed videos, quiz scores, and learning progress.' },
       ],
       audience: 'Children learning reading, grammar, math, science, and spatial concepts in Grades 1–5.',
-      url: 'https://hopebirdgedigital.site/',
+      url: 'https://hopebridgedigital.com/',
     },
     {
       id: 'bloom-focus',
@@ -133,7 +133,7 @@ export const HOPE_BRIDGE = {
         'Daily short play sessions to prevent mental fatigue',
       ],
       audience: 'Children with ADHD, attention difficulties, and sensory processing needs.',
-      url: 'https://hopebirdgedigital.site/',
+      url: 'https://hopebridgedigital.com/',
     },
     {
       id: 'nexia-bridge',
@@ -152,7 +152,7 @@ export const HOPE_BRIDGE = {
         'Safe, privacy-first communication for the child’s care circle',
       ],
       audience: 'Parents, SLPs, OTs, ABA therapists, teachers, and clinic directors.',
-      url: 'https://hopebirdgedigital.site/',
+      url: 'https://hopebridgedigital.com/',
     },
   ] as HopeBridgeApp[],
 

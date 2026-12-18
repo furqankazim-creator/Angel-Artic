@@ -23,7 +23,7 @@ The screen no longer includes detailed cards for all five apps, the BloomLearn w
 
 ## What the Buttons Do
 
-- Website buttons open [hopebirdgedigital.site](https://hopebirdgedigital.site/).
+- Website buttons open [hopebridgedigital.com](https://hopebridgedigital.com/).
 - Contact buttons open an email to [hello@hopebridgedigital.com](mailto:hello@hopebridgedigital.com) with the subject “Hope Bridge Digital Inquiry.”
 - In-app promotion buttons navigate to the Hope Bridge About screen.
 

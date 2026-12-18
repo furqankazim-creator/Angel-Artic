@@ -1,6 +1,6 @@
 /** Angel Talk, the AAC app from the same makers. Change these in one place. */
 export const ANGEL_TALK = {
-  url: 'https://hopebirdgedigital.site/apps/angel-talk',
+  url: 'https://hopebridgedigital.com/apps/angel-talk',
   email: 'hello@hopebridgedigital.com',
   tagline: 'A voice for every child.',
   /** Flip to true when the App Store and Google Play links are live. */

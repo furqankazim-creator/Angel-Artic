@@ -1,7 +1,7 @@
 # 😇 Angel Artic
 
 > **Speak • Play • Shine** — Gentle Articulation & Speech Sound Practice for Children  
-> Official Publisher: **Hope Bridge Digital** ([https://hopebirdgedigital.site/](https://hopebirdgedigital.site/))
+> Official Publisher: **Hope Bridge Digital** ([https://hopebridgedigital.com/](https://hopebridgedigital.com/))
 
 Angel Artic is an evidence-based speech practice application designed for children learning speech sound production, supporting children with speech sound delays, childhood apraxia of speech, Down syndrome, or autism.
 
@@ -49,5 +49,5 @@ npx expo start --web
 
 ## 📄 License & Publisher
 Published by **Hope Bridge Digital**  
-Website: [https://hopebirdgedigital.site/](https://hopebirdgedigital.site/)  
+Website: [https://hopebridgedigital.com/](https://hopebridgedigital.com/)  
 Contact: [hello@hopebridgedigital.com](mailto:hello@hopebridgedigital.com)

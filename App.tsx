@@ -1,5 +1,5 @@
 import React from 'react';
-import { AccessibilityInfo, ActivityIndicator, Animated, Image, Platform, Pressable, Text, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, Text, useWindowDimensions, View } from 'react-native';
 import { isRtl } from './src/i18n';
 import { useFonts } from 'expo-font';
 import { ErrorBoundary, installGlobalHandler } from './src/crash';
@@ -45,79 +45,6 @@ const TABS: { key: Tab; label: string; icon: string }[] = [
   { key: 'Parents', label: 'Parents', icon: '📊' },
 ];
 
-function PublisherTicker() {
-  const { go } = useNav();
-  const { s } = useStore();
-  const { width } = useWindowDimensions();
-  const [contentWidth, setContentWidth] = React.useState(0);
-  const [reduceMotion, setReduceMotion] = React.useState(false);
-  const translateX = React.useRef(new Animated.Value(0)).current;
-  const message = 'HOPE BRIDGE DIGITAL  ·  Every child deserves tools that help them thrive.  ·  ';
-  const copyCount = Math.max(2, Math.ceil(width / (contentWidth || 260)) + 2);
-
-  React.useEffect(() => {
-    let active = true;
-    AccessibilityInfo.isReduceMotionEnabled().then((enabled) => {
-      if (active) setReduceMotion(enabled);
-    });
-    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduceMotion);
-    return () => {
-      active = false;
-      subscription.remove();
-    };
-  }, []);
-
-  React.useEffect(() => {
-    if (reduceMotion || contentWidth === 0) return;
-    const start = isRtl(s.settings.lang) ? -contentWidth : 0;
-    const end = isRtl(s.settings.lang) ? 0 : -contentWidth;
-    translateX.setValue(start);
-    const animation = Animated.loop(Animated.timing(translateX, {
-      toValue: end,
-      duration: Math.max(10000, contentWidth * 40),
-      useNativeDriver: Platform.OS !== 'web',
-    }));
-    animation.start();
-    return () => animation.stop();
-  }, [contentWidth, reduceMotion, s.settings.lang, translateX]);
-
-  return (
-    <Pressable
-      onPress={() => go('HopeBridge')}
-      accessibilityRole="button"
-      accessibilityLabel="Hope Bridge Digital. Every child deserves tools that help them thrive. Learn more."
-      accessibilityHint="Opens the Hope Bridge Digital publisher page."
-      style={{
-        minHeight: 34,
-        width: '100%',
-        overflow: 'hidden',
-        justifyContent: 'center',
-        backgroundColor: colors.sunny,
-      }}
-    >
-      {reduceMotion ? (
-        <Text numberOfLines={2} style={{ paddingHorizontal: 12, textAlign: 'center', fontSize: 11, lineHeight: 15, fontFamily: 'Nunito_700Bold', color: colors.ink }}>
-          Hope Bridge Digital · Every child deserves tools that help them thrive.
-        </Text>
-      ) : (
-        <Animated.View style={{ flexDirection: 'row', direction: 'ltr', transform: [{ translateX }] }}>
-          {Array.from({ length: copyCount }, (_, index) => (
-            <Text
-              key={index}
-              onLayout={index === 0 ? (event) => setContentWidth(event.nativeEvent.layout.width) : undefined}
-              numberOfLines={1}
-              accessible={false}
-              style={{ flexShrink: 0, paddingHorizontal: 12, fontSize: 11, lineHeight: 15, fontFamily: 'Nunito_700Bold', color: colors.ink }}
-            >
-              {message}
-            </Text>
-          ))}
-        </Animated.View>
-      )}
-    </Pressable>
-  );
-}
-
 function Header() {
   const { profile, derived } = useStore();
   const { go } = useNav();
@@ -127,42 +54,36 @@ function Header() {
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
     gap: 5,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.bg,
     borderRadius: 999,
     paddingHorizontal: 11,
     height: 33,
     borderWidth: 1.5,
-    borderColor: 'rgba(255, 255, 255, 0.95)',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.12,
-    shadowRadius: 4,
-    elevation: 3,
+    borderColor: colors.border,
   };
 
   return (
     <SafeAreaView
       edges={['top']}
       style={{
-        backgroundColor: colors.coral,
+        backgroundColor: colors.white,
         width: '100%',
         borderBottomWidth: 1,
-        borderBottomColor: 'rgba(0, 0, 0, 0.08)',
+        borderBottomColor: colors.border,
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 3 },
-        shadowOpacity: 0.1,
+        shadowOpacity: 0.06,
         shadowRadius: 6,
         elevation: 4,
         zIndex: 10,
       }}
     >
-      <PublisherTicker />
       <View
         style={{
           flexDirection: 'row',
           alignItems: 'center',
           paddingHorizontal: 16,
-          paddingVertical: 10,
+          paddingVertical: 8,
           gap: 12,
           width: '100%',
           maxWidth: 1040,
@@ -180,15 +101,12 @@ function Header() {
             <T
               k="heading"
               numberOfLines={1}
-              color={colors.white}
+              color={colors.violet}
               style={{
-                fontSize: 21,
-                lineHeight: 25,
+                fontSize: 23,
+                lineHeight: 27,
                 fontFamily: 'Baloo2_800ExtraBold',
                 letterSpacing: 0.2,
-                textShadowColor: 'rgba(0, 0, 0, 0.15)',
-                textShadowOffset: { width: 0, height: 1.5 },
-                textShadowRadius: 3,
               }}
             >
               Angel Artic
@@ -197,14 +115,11 @@ function Header() {
               <T
                 k="caption"
                 numberOfLines={1}
-                color="rgba(255, 255, 255, 0.95)"
+                color={colors.teal}
                 style={{
                   letterSpacing: 1.3,
                   fontSize: 10,
                   fontFamily: 'Nunito_800ExtraBold',
-                  textShadowColor: 'rgba(0, 0, 0, 0.1)',
-                  textShadowOffset: { width: 0, height: 1 },
-                  textShadowRadius: 2,
                 }}
               >
                 SPEAK • PLAY • SHINE

@@ -1,8 +1,7 @@
 # Google Play Store Release Kit — Angel Artic
-**Publisher:** Hope Bridge Digital ([hopebirdgedigital.site](https://hopebirdgedigital.site/))  
+**Publisher:** Hope Bridge Digital ([hopebridgedigital.com](https://hopebridgedigital.com/))  
 **Support Email:** hello@hopebridgedigital.com  
 **Privacy Policy:** https://angelartic.vercel.app/privacy  
-> ⚠ Confirm this domain is correct (the support email uses hopebridgedigital.com) and that the page is live before submitting.  
 
 ---
 
@@ -58,7 +57,7 @@ Angel Artic is part of the Hope Bridge Digital ecosystem of accessible, neuro-af
 • Bloom Focus (Attention & Cognitive Development)
 • Nexia Bridge (Care Team Collaboration)
 
-Visit us at: https://hopebirdgedigital.site/
+Visit us at: https://hopebridgedigital.com/
 Support & Feedback: hello@hopebridgedigital.com
 ```
 

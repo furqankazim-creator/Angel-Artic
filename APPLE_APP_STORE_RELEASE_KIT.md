@@ -1,5 +1,5 @@
 # Apple App Store Release Kit — Angel Artic (iOS)
-**Publisher:** Hope Bridge Digital ([hopebirdgedigital.site](https://hopebirdgedigital.site/))  
+**Publisher:** Hope Bridge Digital ([hopebridgedigital.com](https://hopebridgedigital.com/))  
 **Support Email:** hello@hopebridgedigital.com  
 **Privacy Policy:** https://angelartic.vercel.app/privacy  
 
@@ -69,7 +69,7 @@ Angel Artic is part of the Hope Bridge Digital ecosystem of accessible, neuro-af
 • Bloom Focus (Attention & Cognitive Development)
 • Nexia Bridge (Care Team Collaboration)
 
-Visit us at: https://hopebirdgedigital.site/
+Visit us at: https://hopebridgedigital.com/
 Support & Clinical Feedback: hello@hopebridgedigital.com
 ```
 
