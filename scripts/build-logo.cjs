@@ -5,8 +5,8 @@
 // 1. Recolours the logo to the app's exact palette (src/theme.ts) and keeps its transparent background.
 // 2. Splits it into the full logo (symbol + name) and the symbol alone.
 // 3. Writes every size the app, website and stores need:
-//    - full logo: splash, store/brand/logo-horizontal.png, assets/brand/angel-artic-logo-wide.png
-//    - symbol:    app icon and store icons (on the app's cream, since stores need a filled square),
+//    - full logo: store/brand/logo-horizontal.png, assets/brand/angel-artic-logo-wide.png
+//    - symbol:    splash (same as the top bar), app icon and store icons (on the app's cream, since stores need a filled square),
 //                 Android adaptive and themed icons, favicon, in-app header mark, store/brand/logo-mark.png
 const fs = require('fs');
 const path = require('path');
@@ -91,8 +91,8 @@ const BG = '#FFF9F0'; // the app's background colour: app icon, splash and Andro
       // Full logo with the name
       'assets/brand/angel-artic-logo-wide.png': png(trimmed('wide', 16)),
       'store/brand/logo-horizontal.png': png(trimmed('wide', 16)),
-      'assets/splash-icon.png': png(place('wide', 1200, 1200, 1140, 1140)),
-      // Symbol alone
+      // Symbol alone (the logo in the top bar)
+      'assets/splash-icon.png': png(place('mark', 1200, 1200, 1180, 1180)),
       'assets/brand/angel-artic-mark.png': png(trimmed('mark', 16)),
       'store/brand/logo-mark.png': png(place('mark', 1024, 1024, 960, 960)),
       'assets/brand/logo-mark-256.png': png(place('mark', 256, 256, 252, 252)),
