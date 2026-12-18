@@ -48,7 +48,10 @@ const TABS: { key: Tab; label: string; icon: string }[] = [
 function Header() {
   const { profile, derived } = useStore();
   const { go } = useNav();
-  const narrow = useWindowDimensions().width < 375;
+  const width = useWindowDimensions().width;
+  const narrow = width < 375;
+  // Phones: smaller logo and short badges, so "Angel Artic" always fits next to them.
+  const phone = width < 600;
 
   const statBadge = {
     flexDirection: 'row' as const,
@@ -56,7 +59,7 @@ function Header() {
     gap: 5,
     backgroundColor: colors.bg,
     borderRadius: 999,
-    paddingHorizontal: 11,
+    paddingHorizontal: phone ? 9 : 11,
     height: 33,
     borderWidth: 1.5,
     borderColor: colors.border,
@@ -94,17 +97,17 @@ function Header() {
           onPress={() => profile && go('Profile')}
           accessibilityRole="button"
           accessibilityLabel="Angel Artic logo, open profile"
-          style={{ flexDirection: 'row', alignItems: 'center', gap: 11, flex: 1 }}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: phone ? 8 : 11, flex: 1 }}
         >
-          <AngelArticLogo size={narrow ? 62 : 72} />
+          <AngelArticLogo size={narrow ? 50 : phone ? 56 : 72} />
           <View style={{ justifyContent: 'center', flexShrink: 1 }}>
             <T
               k="heading"
               numberOfLines={1}
               color={colors.violet}
               style={{
-                fontSize: 23,
-                lineHeight: 27,
+                fontSize: phone ? 21 : 23,
+                lineHeight: phone ? 25 : 27,
                 fontFamily: 'Baloo2_800ExtraBold',
                 letterSpacing: 0.2,
               }}
@@ -129,7 +132,7 @@ function Header() {
         </Pressable>
 
         {profile && (
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: phone ? 6 : 8 }}>
             <Pressable
               onPress={() => go('DailyChallenge')}
               accessibilityRole="button"
@@ -142,7 +145,7 @@ function Header() {
                 color={colors.coral}
                 style={{ fontFamily: 'Nunito_800ExtraBold', fontSize: 12.5 }}
               >
-                {profile.streak}{narrow ? 'd' : ` day${profile.streak === 1 ? '' : 's'}`}
+                {profile.streak}{phone ? '' : ` day${profile.streak === 1 ? '' : 's'}`}
               </T>
             </Pressable>
 

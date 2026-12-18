@@ -42,7 +42,7 @@ export default function DailyChallenge() {
             <Row style={{ alignItems: 'center', gap: 12 }}>
               <WordPic w={w} size={54} />
               <View style={{ flex: 1, gap: 2 }}>
-                <Row style={{ alignItems: 'center', gap: 8 }}>
+                <Row style={{ alignItems: 'center', gap: 8, flexWrap: 'wrap', rowGap: 4 }}>
                   <T k="heading">{w.word}</T>
                   <Pill
                     label={item.badge}
