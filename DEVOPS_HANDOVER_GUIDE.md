@@ -145,5 +145,5 @@ jobs:
 * **Android High-Res Icon (512x512):** `assets/google-play-icon-512.png`
 * **iOS App Store Icon (1024x1024, No Alpha):** `assets/app-store-icon-1024.png`
 * **Adaptive Android Icons:** `assets/android-icon-foreground.png`, `assets/android-icon-background.png`
-* **Privacy Policy URL:** `https://hopebirdgedigital.site/privacy`
+* **Privacy Policy URL:** `https://angelartic.vercel.app/privacy`
 * **Support Email:** `hello@hopebridgedigital.com`

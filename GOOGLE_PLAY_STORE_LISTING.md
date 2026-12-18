@@ -1,7 +1,7 @@
 # Google Play Store Release Kit — Angel Artic
 **Publisher:** Hope Bridge Digital ([hopebirdgedigital.site](https://hopebirdgedigital.site/))  
 **Support Email:** hello@hopebridgedigital.com  
-**Privacy Policy:** https://hopebirdgedigital.site/privacy  
+**Privacy Policy:** https://angelartic.vercel.app/privacy  
 > ⚠ Confirm this domain is correct (the support email uses hopebridgedigital.com) and that the page is live before submitting.  
 
 ---

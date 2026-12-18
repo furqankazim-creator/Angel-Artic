@@ -1,7 +1,7 @@
 # Apple App Store Release Kit — Angel Artic (iOS)
 **Publisher:** Hope Bridge Digital ([hopebirdgedigital.site](https://hopebirdgedigital.site/))  
 **Support Email:** hello@hopebridgedigital.com  
-**Privacy Policy:** https://hopebirdgedigital.site/privacy  
+**Privacy Policy:** https://angelartic.vercel.app/privacy  
 
 ---
 
