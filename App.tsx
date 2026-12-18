@@ -253,10 +253,23 @@ function Header() {
   );
 }
 
+/** Shown while the app starts: the same logo as the splash screen, so opening looks like one screen. */
+function LoadingLogo() {
+  return (
+    <View
+      accessibilityLabel="Loading Angel Artic"
+      style={{ flex: 1, backgroundColor: '#FFF9F0', alignItems: 'center', justifyContent: 'center' }}
+    >
+      <AngelArticLogo size={150} />
+      <ActivityIndicator color={colors.violet} style={{ position: 'absolute', bottom: 72 }} />
+    </View>
+  );
+}
+
 function Root() {
   const { s, profile } = useStore();
   const { tab, stack, switchTab, practiceSound, welcome } = useNav();
-  if (!s.ready) return <View style={{ flex: 1, backgroundColor: colors.bg, justifyContent: 'center' }}><ActivityIndicator color={colors.violet} size="large" /></View>;
+  if (!s.ready) return <LoadingLogo />;
   const top = stack[stack.length - 1];
   const body = !s.onboarded && !top ? <Onboarding />
     : top ? React.createElement(SCREENS[top.name], { key: stack.length, params: top.params })
@@ -370,12 +383,7 @@ export default function App() {
   const [waited, setWaited] = React.useState(false);
   React.useEffect(() => { const t = setTimeout(() => setWaited(true), 4000); return () => clearTimeout(t); }, []);
   if (!fontsLoaded && !fontError && !waited) {
-    return (
-      <View style={{ flex: 1, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center', gap: 12 }}>
-        <ActivityIndicator color={colors.violet} size="large" />
-        <Text style={{ color: colors.muted, fontSize: 16 }}>Loading Angel Artic…</Text>
-      </View>
-    );
+    return <LoadingLogo />;
   }
   return (
     <SafeAreaProvider>

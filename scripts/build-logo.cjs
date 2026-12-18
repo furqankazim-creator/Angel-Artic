@@ -92,7 +92,9 @@ const BG = '#FFF9F0'; // the app's background colour: app icon, splash and Andro
       'assets/brand/angel-artic-logo-wide.png': png(trimmed('wide', 16)),
       'store/brand/logo-horizontal.png': png(trimmed('wide', 16)),
       // Symbol alone (the logo in the top bar)
-      'assets/splash-icon.png': png(place('mark', 1200, 1200, 1180, 1180)),
+      // Splash: Android 12+ shows only the middle of this image (a circle 2/3 its width), so the logo
+      // sits small in the middle with clear space round it; app.json imageWidth 288 is Android's full icon size.
+      'assets/splash-icon.png': png(place('mark', 1200, 1200, 620, 620)),
       'assets/brand/angel-artic-mark.png': png(trimmed('mark', 16)),
       'store/brand/logo-mark.png': png(place('mark', 1024, 1024, 960, 960)),
       'assets/brand/logo-mark-256.png': png(place('mark', 256, 256, 252, 252)),
