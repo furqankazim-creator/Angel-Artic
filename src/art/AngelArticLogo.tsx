@@ -1,7 +1,7 @@
 import React from 'react';
 import { Image, StyleProp, View, ViewStyle } from 'react-native';
 
-// Built from assets/brand/angel-artic-logo-source.png by scripts/build-logo.cjs.
+// Built from assets/brand/angel-artic-logo-wide-source.png (the symbol part) by scripts/build-logo.cjs.
 const MARK = require('../../assets/brand/logo-mark-256.png');
 
 /** The Angel Artic logo (winged speech bubble with a halo), with no background. */
